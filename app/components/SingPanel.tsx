@@ -1,4 +1,4 @@
-// "How would you like to sing it?" on song pages: one picture button per kind of resource the song has,
+// "Available Song Resources" on song pages: one picture button per kind of resource the song has,
 // and the links for the chosen kind underneath (Josh, 26 Dec 2026). Every link is in the page from the start,
 // hidden until its kind is chosen, so search engines and saved pages keep them all.
 import { useRef, useState } from "react";

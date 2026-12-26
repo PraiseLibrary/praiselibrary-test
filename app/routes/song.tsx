@@ -150,7 +150,7 @@ export default function SongPage() {
         <section className="sing" aria-labelledby="sing-h">
           {s.resources.length > 0 ? (
             <>
-              <h2 id="sing-h">How would you like to sing it?</h2>
+              <h2 id="sing-h">Available Song Resources</h2>
               <SingPanel key={s.id} resources={s.resources} songId={s.id} title={s.title} color={s.color} image={s.image} base={base} onPlay={play} />
             </>
           ) : (
