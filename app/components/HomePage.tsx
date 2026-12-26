@@ -9,6 +9,7 @@ import { useSongSearch } from "../lib/useSongSearch";
 import { useHomeRows } from "./Live";
 import { Cover, RowHead, splitLabel } from "./Cover";
 import { DayPlayer, playDay } from "./DayPlayer";
+import { loadPool, useDiscover } from "../lib/discover";
 import { PlayIcon, SongRow } from "./SongRow";
 import { SearchResults } from "./SearchPopup";
 import { BookShelf, type ShelfBook } from "./BookShelf";
@@ -106,34 +107,48 @@ function Verse({ t }: { t: T }) {
 
 // ---------- Song for the day ----------
 
-function useDaily(d: HomeData) {
-  const [i, setI] = useState(0);
-  return { s: d.daily[i % d.daily.length], next: () => setI(i + 1) };
-}
-
 function firstLineOf(s: Card) {
   const line = cleanLine(s.firstLine || "");
   return line && line.toLowerCase() !== s.title.toLowerCase() ? line : "";
 }
 
+/** Song for the day, which "Discover another song" turns into a run of songs to step back and forward through. */
 function SongOfDay({ d, t }: { d: HomeData; t: T }) {
-  const { s, next } = useDaily(d);
+  const x = useDiscover(d.daily);
+  const again = useRef<HTMLButtonElement>(null);
+  const s = x.song;
   if (!s) return null;
   const line = firstLineOf(s);
   const { book, num } = splitLabel(s.label);
+  const dayTitle = t["Song for the day title"] || "Song for the day";
+  const title = x.at ? t["Discover title"] || "Discover a song" : t["Song for the day title"];
   return (
-    <section className="sod" aria-label={t["Song for the day title"] || "Song for the day"}>
-      <div className="sod-art">{s.playUrl ? <DayPlayer key={s.id} s={s} /> : <Cover s={s} eager />}</div>
+    <section className={`sod${x.at ? " discover" : ""}`} aria-label={title || dayTitle}>
+      <div className="sod-art">{s.playUrl ? <DayPlayer key={s.id} s={s} /> : <Cover key={s.id} s={s} eager />}</div>
       <div className="sod-text">
-        {t["Song for the day title"] && <h2 className="sod-h">{t["Song for the day title"]}</h2>}
-        <Link to={`/song/${s.slug}`} className="sod-title">{s.title}</Link>
-        {line && <p className="sod-line">“{line}”</p>}
-        {book && <p className="sod-meta">{book}{num ? ` ${num}` : ""}{s.refs ? `, ${s.refs}` : ""}</p>}
+        <div className="sod-top">
+          {title && <h2 className="sod-h">{title}</h2>}
+          {x.found > 0 && (
+            <span className="sod-nav" role="group" aria-label="Songs you have discovered">
+              <button type="button" className="iconbtn outline" aria-disabled={x.at === 0} aria-label={x.at === 1 ? `Back to ${dayTitle}` : "Previous song"} onClick={x.back}><Icon name="prev" size={18} width={2.2} /></button>
+              <span className="sod-count" role="status"><span className="vh">{x.at ? s.title : dayTitle}, </span>{x.at ? `${x.at} of ${x.found}` : `${x.found} discovered`}</span>
+              <button type="button" className="iconbtn outline" aria-disabled={x.at === x.found} aria-label="Next song" onClick={x.forward}><Icon name="next" size={18} width={2.2} /></button>
+            </span>
+          )}
+        </div>
+        <div className="sod-song">
+          <Link to={`/song/${s.slug}`} className="sod-title">{s.title}</Link>
+          {line && <p className="sod-line">“{line}”</p>}
+          {book && <p className="sod-meta">{book}{num ? ` ${num}` : ""}{s.refs ? `, ${s.refs}` : ""}</p>}
+        </div>
         <p className="sod-actions">
           {s.playUrl && <button type="button" className="btn primary" data-warm={s.playUrl} onClick={() => playDay(s)}><PlayIcon /> {t["Play button"] || "Play"}</button>}
           {t["Open song button"] && <Link className="btn ghost" to={`/song/${s.slug}`}>{t["Open song button"]}</Link>}
-          {t["Another song button"] && <button type="button" className="btn plain" onClick={next}><Icon name="again" size={20} width={2} /> {t["Another song button"]}</button>}
+          {t["Another song button"] && <button ref={again} type="button" className="btn plain" onPointerEnter={loadPool} onFocus={loadPool} onClick={x.another}><Icon name="again" size={20} width={2} /> {t["Another song button"]}</button>}
         </p>
+        {x.at > 0 && (
+          <p className="sod-back"><button type="button" className="linkbtn" onClick={() => { x.home(); again.current?.focus({ preventScroll: true }); }}><Icon name="prev" size={16} width={2.2} />{t["Back to song for the day link"] || `Back to ${dayTitle}`}</button></p>
+        )}
       </div>
     </section>
   );

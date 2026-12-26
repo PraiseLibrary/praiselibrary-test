@@ -9,7 +9,9 @@ import { PLAYLIST_NOTICE } from "../components/AddToPlaylist";
 import { RecentlyViewed } from "../components/Live";
 import { ExportPlaylist } from "../components/ExportPlaylist";
 import { SourceIcon } from "../components/SourceIcon";
-import { keyOfName } from "../lib/sources";
+import { sourceName } from "../lib/sources";
+import { OTHER, cellsOf, columnOf, columnsFor, useLinks } from "../lib/playlistLinks";
+import { trackClick } from "../lib/play";
 import { Art, PlayIcon } from "../components/SongRow";
 
 export function meta() {
@@ -74,8 +76,14 @@ function OpenList({ list, onDeleted }: { list: PList; onDeleted: () => void }) {
       .catch(() => {});
   }, [list.id, list.s]);
 
+  const { links, failed } = useLinks();
+  const [editing, setEditing] = useState(false); // phones: the icons make way for the move and remove buttons
+  const rows = list.s.map((it) => cellsOf(it, links));
+  const cols = columnsFor(rows);
+  const playable = list.s.some((it) => toQueueItem(it));
+
   return (
-    <section className="card">
+    <section className={`card plopen${editing ? " editing" : ""}`} style={{ ["--cols" as string]: cols.length }}>
       <div className="bible-head">
         {renaming ? (
           <form className="goto" onSubmit={(e) => { e.preventDefault(); renameList(list.id, newName); setRenaming(false); }}>
@@ -85,37 +93,60 @@ function OpenList({ list, onDeleted }: { list: PList; onDeleted: () => void }) {
         ) : (
           <h2>{list.n}</h2>
         )}
-        <span>
-          {!renaming && <button type="button" className="linkbtn" onClick={() => setRenaming(true)}>Rename</button>}{" "}
+        <span className="plhead-btns">
+          {list.s.length > 0 && <button type="button" className="linkbtn pl-edit" aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit songs"}</button>}
+          {!renaming && <button type="button" className="linkbtn" onClick={() => setRenaming(true)}>Rename</button>}
           <button type="button" className="linkbtn" onClick={() => { if (confirmDelete(list.n)) { deleteList(list.id); onDeleted(); } }}>Delete</button>
         </span>
       </div>
       {list.s.length === 0 && <p className="muted">Empty. Add songs from their song pages.</p>}
-      <ul className="songlist">
-        {list.s.map((it, i) => {
-          const k = itemKey(it);
-          return (
-            <li key={k} className="songrow">
-              <Art src={it.i} color={null} size={44} />
-              {it.g ? (
-                <Link to={`/song/${it.g}`} className="songrow-text">
-                  <span className="songrow-title">{it.ti || "Song"}</span>
-                  <span className="songrow-sub">{it.r && it.d && <SourceIcon k={keyOfName(it.d.split(" · ")[0])} />}{[it.l, it.r && it.d ? `Recording: ${cleanLine(it.d)}` : null, picksReady() && !toQueueItem(it) ? "No recording to play" : null].filter(Boolean).join(" · ")}</span>
-                </Link>
-              ) : (
-                <span className="songrow-text muted">Loading…</span>
-              )}
-              <span className="rowbtns">
-                <button type="button" className="iconbtn ghost small-icon" aria-label="Move up" disabled={i === 0} onClick={() => moveItem(list.id, k, -1)}>↑</button>
-                <button type="button" className="iconbtn ghost small-icon" aria-label="Move down" disabled={i === list.s.length - 1} onClick={() => moveItem(list.id, k, 1)}>↓</button>
-                {toQueueItem(it) && <button type="button" className="iconbtn" aria-label={`Play ${it.ti || "song"}`} data-warm={toQueueItem(it)!.url} onClick={() => playQueue(list.s, i)}><PlayIcon /></button>}
-                <button type="button" className="iconbtn ghost small-icon" aria-label={`Remove ${it.ti || "song"}`} onClick={() => removeItem(list.id, k)}>✕</button>
-              </span>
+      {list.s.length > 0 && (
+        <ul className="songlist pl">
+          <li className="plhead">
+            <span className="pltext muted small">Tap an icon to open the song on that site.</span>
+            <span className="plcols" aria-hidden="true">{cols.map((c) => <span key={c.key} className="plcol">{c.key === OTHER ? "Other" : <SourceIcon k={c.key} size={18} />}</span>)}</span>
+          </li>
+          {list.s.map((it, i) => {
+            const k = itemKey(it), q = toQueueItem(it), name = it.ti || "Song";
+            return (
+              <li key={k} className="plitem">
+                <Art src={it.i} color={null} size={44} />
+                {it.g ? (
+                  <Link to={`/song/${it.g}`} className="songrow-text pltext">
+                    <span className="songrow-title">{name}</span>
+                    <span className="songrow-sub">{[it.l?.replace("#", ""), it.r && it.d ? `Recording: ${cleanLine(it.d)}` : null, picksReady() && !q ? "No recording to play" : null].filter(Boolean).join(" · ")}</span>
+                  </Link>
+                ) : (
+                  <span className="songrow-text pltext muted">Loading…</span>
+                )}
+                <span className="plcols">
+                  {cols.map((c) => {
+                    const here = rows[i].filter((x) => columnOf(x.key) === c.key), x = here[0];
+                    if (!x) return <span key={c.key} className="plcol none">{links && "·"}</span>;
+                    const site = here.map((y) => sourceName(y.key)).join(", ");
+                    return x.url ? (
+                      <a key={c.key} className="plcol" href={x.url} target="_blank" rel="noopener" title={`Open on ${sourceName(x.key)}`} aria-label={`Open ${name} on ${site}`} onClick={() => x.resourceId && trackClick(it.s, x.resourceId)}><SourceIcon k={x.key} size={22} /></a>
+                    ) : <span key={c.key} className="plcol" title={site}><SourceIcon k={x.key} size={22} label /></span>;
+                  })}
+                </span>
+                {q ? <button type="button" className="iconbtn plplay" aria-label={`Play ${name}`} data-warm={q.url} onClick={() => playQueue(list.s, i)}><PlayIcon /></button> : <span className="plplay" />}
+                <span className="rowbtns">
+                  <button type="button" className="iconbtn ghost small-icon" aria-label={`Move ${name} up`} disabled={i === 0} onClick={() => moveItem(list.id, k, -1)}>↑</button>
+                  <button type="button" className="iconbtn ghost small-icon" aria-label={`Move ${name} down`} disabled={i === list.s.length - 1} onClick={() => moveItem(list.id, k, 1)}>↓</button>
+                  <button type="button" className="iconbtn ghost small-icon" aria-label={`Remove ${name}`} onClick={() => removeItem(list.id, k)}>✕</button>
+                </span>
+              </li>
+            );
+          })}
+          {links && (
+            <li className="plfoot">
+              <span className="pltext muted small">Songs on each site, out of {list.s.length}</span>
+              <span className="plcols">{cols.map((c) => <span key={c.key} className="plcol"><span className="vh">{c.key === OTHER ? "Other sites" : sourceName(c.key)}: </span>{c.count}</span>)}</span>
             </li>
-          );
-        })}
-      </ul>
-      <ExportPlaylist list={list} />
+          )}
+        </ul>
+      )}
+      <ExportPlaylist list={list} rows={rows} links={links} failed={failed} onPlay={playable ? () => playQueue(list.s) : undefined} />
     </section>
   );
 }

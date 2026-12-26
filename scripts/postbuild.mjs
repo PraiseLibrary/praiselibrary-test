@@ -5,8 +5,8 @@
 import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { orderKeys, sourceKey } from "../app/lib/sources.ts";
-import { playlistPicks } from "../app/lib/playlistPick.ts";
-import { exportData } from "../app/lib/exportData.ts";
+import { PLAYLIST_TYPES, playlistPicks } from "../app/lib/playlistPick.ts";
+import { songLinks } from "../app/lib/exportData.ts";
 import { bookKey } from "../app/lib/format.ts";
 
 const base = (process.env.BASE_PATH || "/").replace(/^\/|\/$/g, "");
@@ -127,8 +127,23 @@ writeFileSync(join(client, "song-ids.json"), JSON.stringify(Object.fromEntries(r
 // The recording each song plays in a playlist (see app/lib/playlistPick.ts).
 writeFileSync(join(client, "playlist-picks.json"), JSON.stringify(playlistPicks(read("resources"))));
 
-// Names and Spotify tracks for copying a playlist to another service (see app/lib/exportData.ts).
-writeFileSync(join(client, "playlist-export.json"), JSON.stringify(exportData(read("resources"), read("songs"), read("song_albums"))));
+// Where each song can be heard, for a playlist's columns and for making it on another site (see app/lib/exportData.ts).
+writeFileSync(join(client, "playlist-export.json"), JSON.stringify(songLinks(read("resources"), read("songs"), read("song_albums"), PLAYLIST_TYPES, sourceKey)));
+
+// Songs that "Discover another song" on Home draws from: anything playable that is in a book and has a Bible
+// reference, the same rule as Song for the day (app/routes/home.tsx). See app/lib/discover.ts.
+{
+  const cards = new Map(read("cards").map((c) => [c.id, c])), art = new Map(read("art").map((x) => [x.id, x.image_url]));
+  const inBook = new Set(read("song_books").map((x) => x.song_id)), still = new Map();
+  for (const r of read("resources")) if (r.embed_url && r.image_url) still.set(`${r.song_id} ${r.embed_url}`, r.image_url);
+  const list = read("songs").flatMap((x) => {
+    const c = cards.get(x.id), refs = String(x.bible_references || "").split(",").map((r) => r.trim()).filter(Boolean);
+    if (!c?.play_embed_url || !refs.length || !inBook.has(x.id)) return [];
+    return [{ id: x.id, slug: x.slug, title: x.title, firstLine: x.first_line, label: c.book_label, color: c.book_color, image: still.get(`${x.id} ${c.play_embed_url}`) || art.get(x.id) || null, playUrl: c.play_embed_url, composers: x.composers || "", refs: refs.slice(0, 2).join(", ") }];
+  });
+  writeFileSync(join(client, "discover.json"), JSON.stringify(list));
+  console.log(`postbuild: ${list.length} songs to discover`);
+}
 
 // Album and composer addresses are "<id>-<name>". If a name is corrected, old links 404; the 404 page
 // looks the id up here and moves the visitor to the current address.

@@ -21,7 +21,7 @@ export function Art({ src, color, size = 56, label }: { src?: string | null; col
   );
 }
 
-/** One song in a list: artwork, title, first line, book label, and a play button when playable. */
+/** One song in a list or card: artwork, title, first line, book label, then the sites it is on beside its play button. */
 export function SongRow({ s, number, note }: { s: Card; number?: number | null; note?: string }) {
   const showLine = s.firstLine && cleanLine(s.firstLine).toLowerCase() !== s.title.toLowerCase();
   return (
@@ -32,22 +32,25 @@ export function SongRow({ s, number, note }: { s: Card; number?: number | null; 
         <span className="songrow-title">{s.title}</span>
         <span className="songrow-sub">
           {showLine && <span className="fl">{cleanLine(s.firstLine)}</span>}
-          {((s.label && number == null) || !!s.sources?.length) && (
-            <span className="rowmeta">{s.label && number == null && <span className="lbl">{s.label.replace("#", "")}</span>}<SourceIcons keys={s.sources} /></span>
-          )}
+          {s.label && number == null && <span className="lbl">{s.label.replace("#", "")}</span>}
           {note && <span className="rownote">{note}</span>}
         </span>
       </Link>
-      {s.playUrl && (
-        <button
-          type="button"
-          className="iconbtn outline"
-          aria-label={`Play ${s.title}`}
-          data-warm={s.playUrl}
-          onClick={() => playItem({ songId: s.id, slug: s.slug, title: s.title, composers: s.composers, label: s.label, url: s.playUrl! })}
-        >
-          <PlayIcon />
-        </button>
+      {(s.playUrl || !!s.sources?.length) && (
+        <span className="rowplay">
+          <SourceIcons keys={s.sources} />
+          {s.playUrl ? (
+            <button
+              type="button"
+              className="iconbtn outline"
+              aria-label={`Play ${s.title}`}
+              data-warm={s.playUrl}
+              onClick={() => playItem({ songId: s.id, slug: s.slug, title: s.title, composers: s.composers, label: s.label, url: s.playUrl! })}
+            >
+              <PlayIcon />
+            </button>
+          ) : <span className="noplay" />}
+        </span>
       )}
     </li>
   );

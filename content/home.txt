@@ -21,8 +21,12 @@ Verse reference: Colossians 3:16
 
 Song for the day title: Song for the day
 Play button: Play
-Another song button: Another song
 Open song button: Open song
+Another song button: Discover another song
+
+# After "Discover another song" is pressed, this title replaces "Song for the day", and the link goes back to it.
+Discover title: Discover a song
+Back to song for the day link: Back to Song for the day
 
 Books title: Worship books
 Books link: All {songs} songs

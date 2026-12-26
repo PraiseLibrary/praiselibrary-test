@@ -130,14 +130,14 @@ h2.label { font: 600 34px/1.1 var(--font-display); color: var(--ink); margin: 44
 .faq h2 { margin: 0 0 8px; }
 
 /* Song lists */
-.songlist { list-style: none; padding: 0; margin: 0 0 12px; }
+.songlist { list-style: none; padding: 0; margin: 0 0 12px; container: songs / inline-size; }
 .songrow { display: flex; align-items: center; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .songrow .num { width: 2.6em; text-align: right; color: var(--ink-3); font: 500 14px var(--font-mono); flex: none; }
 .songrow-text { flex: 1; min-width: 0; text-decoration: none; color: inherit; display: flex; flex-direction: column; }
 .songrow-title { font: 600 24px/1.15 var(--font-display); color: var(--ink); }
 a.songrow-text:hover .songrow-title { color: var(--gold-ink); }
 .songrow-sub { font-size: 14px; color: var(--ink-3); display: flex; gap: 0 10px; flex-wrap: wrap; }
-.songrow-sub .fl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.songrow-sub .fl { overflow: hidden; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .songrow-sub .lbl { font-weight: 600; color: var(--gold-ink); white-space: nowrap; }
 .art { width: 56px; height: 56px; border-radius: 10px 12px 9px 11px; object-fit: cover; flex: none; background: var(--card-2); }
 .art-empty { display: inline-flex; align-items: center; justify-content: center; color: rgba(250,246,238,.9); background: var(--navy); font-size: 18px; }
@@ -270,7 +270,7 @@ body:has(.cmp[data-mode="mini"]:not([hidden])) { padding-bottom: 120px; }
 
 /* Song page extras */
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; }
-.bible-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.bible-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 .pillselect { position: relative; display: inline-flex; align-items: center; flex: none; }
 .pillselect select { appearance: none; -webkit-appearance: none; font: 600 16px var(--font-body); min-height: 46px; padding: 0 40px 0 20px; border: 2px solid var(--ink); border-radius: var(--cut-card); background: var(--paper); color: var(--ink); cursor: pointer; }
 .pillselect svg { position: absolute; right: 14px; pointer-events: none; }
@@ -384,11 +384,15 @@ ul.plain li:last-child { border-bottom: 0; }
   .drawer { width: 100%; height: 86vh; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 40px -20px rgba(0,0,0,.4); }
 }
 /* Card view */
-.songlist.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.songlist.grid .songrow { flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--cut-card); padding: 12px; background: var(--card); position: relative; }
+.songlist.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 16px; }
+.songlist.grid .songrow { flex-direction: column; align-items: stretch; gap: 12px; border: 1px solid var(--line); border-radius: var(--cut-card); padding: 12px; background: var(--card); min-width: 0; }
 .songlist.grid .art { width: 100% !important; height: auto !important; aspect-ratio: 1; }
-.songlist.grid .iconbtn { position: absolute; top: 18px; right: 18px; background: var(--paper); }
-.songlist.grid .songrow-sub .fl { white-space: normal; }
+.songlist.grid .songrow-text { flex: 1 0 auto; width: 100%; overflow-wrap: anywhere; }
+.songlist.grid .songrow-sub { margin-top: 4px; flex-direction: column; align-items: flex-start; gap: 2px; }
+.songlist.grid .songrow-sub .fl { -webkit-line-clamp: 3; line-clamp: 3; }
+.songlist.grid .rowplay { flex-direction: row-reverse; justify-content: flex-end; width: auto; gap: 10px; min-height: 46px; }
+.songlist.grid .srcicons { flex-wrap: wrap; justify-content: flex-start; gap: 5px; }
+.songlist.grid .noplay { display: none; }
 
 /* Song page Bible tabs */
 .reftabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
@@ -576,11 +580,21 @@ ul.plain li:last-child { border-bottom: 0; }
 .sod-art { min-width: 0; }
 .sod-art .scover { width: 100%; aspect-ratio: 16 / 9; }
 .sod-h { margin: 0 0 6px; font: italic 600 26px/1.2 var(--font-display); color: var(--gold-ink); }
+.sod-text { align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
+.sod-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 44px; }
+.sod-top .sod-h { margin: 0; }
+.sod-nav { display: inline-flex; align-items: center; gap: 10px; }
+.sod-nav .iconbtn { width: 44px; height: 44px; }
+.sod-nav .iconbtn[aria-disabled="true"] { opacity: .35; cursor: default; }
+.sod-count { font-size: 14px; color: var(--ink-3); white-space: nowrap; min-width: 4.2em; text-align: center; }
+.sod-song { margin: auto 0; padding: 8px 0; } /* the arrows stay at the top and the buttons at the bottom as songs change */
+.sod-back { margin: 4px 0 -8px; }
+.sod-back .linkbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .sod-title { display: block; color: var(--ink); text-decoration: none; font: 600 54px/1 var(--font-display); font-size: clamp(42px, 4.4vw, 54px); }
 .sod-title:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--gold); }
 .sod-line { margin: 8px 0 0; font: italic 600 25px/1.25 var(--font-display); }
 .sod-meta { margin: 8px 0 0; font-size: 15px; color: var(--ink-3); }
-.sod-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 0; }
+.sod-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; }
 .sod-actions .btn { min-height: 52px; }
 @media (max-width: 760px) { .sod { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; margin-top: 56px; } }
 
@@ -625,18 +639,24 @@ ul.plain li:last-child { border-bottom: 0; }
 
 /* Source icons: the small logo of the site a resource is on */
 .srcicon { flex: none; border-radius: 3px; object-fit: contain; }
-.srcicons { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.srcicons { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; }
 .srcmore { font-size: 13px; color: var(--ink-3); }
-.rowmeta { display: inline-flex; align-items: center; gap: 10px; flex: none; }
-.songrow-sub { align-items: center; }
-.numbered .songrow-sub { flex-wrap: nowrap; } /* long book lists: icons stay on the first line's row */
-.numbered .songrow-sub .fl { min-width: 0; }
-.resart { display: flex; align-items: center; gap: 12px; flex: none; position: relative; }
-.resart .srcicon { border-radius: 5px; }
-.btn .srcicon { vertical-align: -3px; }
-@media (max-width: 560px) { /* phones: a badge on the artwork leaves room for the title */
-  .resart .srcicon { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; padding: 2px; background: #fff; box-shadow: 0 0 0 1.5px var(--paper); }
+/* Beside each Play button: under it in a narrow list (phones), to its left in a wide one, to its right on a card */
+.rowplay { flex: none; width: 76px; display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; }
+.noplay { width: 46px; flex: none; }
+.numbered { gap: 10px; }
+.numbered .num { width: 2em; }
+.numbered .songrow-sub .fl { -webkit-line-clamp: 3; line-clamp: 3; }
+@container songs (min-width: 460px) {
+  .numbered { gap: 16px; }
+  .numbered .num { width: 2.6em; }
+  .rowplay { width: auto; flex-direction: row; gap: 14px; }
+  .srcicons { gap: 6px; }
 }
+.songrow-sub { align-items: center; }
+.resrow .srcicon { border-radius: 5px; }
+.btn .srcicon { vertical-align: -3px; }
+@media (max-width: 420px) { .resrow .srcicon { width: 20px; height: 20px; } }
 @media (prefers-color-scheme: dark) { .srcicon { background: #fff; padding: 1px; } } /* some icons are dark on clear */
 .foot .brand { color: var(--ink); text-decoration: none; }
 .page > .brand { margin: 0 0 24px; }
@@ -677,8 +697,58 @@ ul.plain li:last-child { border-bottom: 0; }
 body:has(.a2hs) { padding-bottom: 190px; }
 body:has(.cmp:not([hidden], [data-mode="dock"])) .a2hs { display: none; }
 .btn.install-btn { white-space: normal; text-align: left; }
-.export h3 { font-size: 24px; margin: 16px 0 4px; }
-.export .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.export textarea { width: 100%; font: 12px var(--font-mono); resize: vertical; }
+
+/* An open playlist (routes/playlists.tsx): one column of icons per site, lined up beside the Play buttons, so the
+   eye can run down it. Phones put the columns on a second line, still against Play. */
+.plopen { container: pl / inline-size; }
+.plhead-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; }
+.plhead, .plfoot { display: grid; grid-template-columns: minmax(0, 1fr) 46px; grid-template-areas: "text text" "cols play"; gap: 0 10px; align-items: center; min-height: 40px; }
+.plfoot { padding-top: 10px; }
+.plhead { border-bottom: 1px solid var(--line); }
+.plitem { display: grid; grid-template-columns: 44px minmax(0, 1fr) 46px; grid-template-areas: "art text play" "art cols play"; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.plitem > .art { grid-area: art; align-self: start; margin-top: 4px; }
+.pltext { grid-area: text; }
+.plcols { grid-area: cols; justify-self: end; display: grid; grid-template-columns: repeat(var(--cols), 32px); }
+.plcol { display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 10px; color: var(--ink-3); font-size: 12px; text-decoration: none; }
+a.plcol:hover, a.plcol:focus-visible { background: var(--card-2); }
+.plhead .plcol, .plfoot .plcol { min-height: 32px; }
+.plfoot .plcol { font-weight: 600; font-size: 14px; color: var(--ink); }
+.plcol .srcicon { border-radius: 5px; }
+.plplay { grid-area: play; }
+.plitem .rowbtns { grid-area: cols; justify-self: end; display: none; }
+.editing .plcols { visibility: hidden; }
+.editing .plitem .rowbtns { display: flex; }
+@container pl (min-width: 540px) {
+  .plhead, .plfoot { grid-template-columns: minmax(0, 1fr) auto 46px; grid-template-areas: "text cols play"; }
+  .plfoot { padding-top: 0; }
+  .plitem { grid-template-columns: 44px minmax(0, 1fr) auto 46px; grid-template-areas: "art text cols play"; }
+  .plitem > .art { align-self: center; margin-top: 0; }
+  .plcols { grid-template-columns: repeat(var(--cols), 38px); }
+}
+@container pl (min-width: 760px) {
+  .pl-edit { display: none; }
+  .plhead, .plfoot { grid-template-columns: minmax(0, 1fr) auto 46px 122px; grid-template-areas: "text cols play edit"; gap: 0 16px; }
+  .plitem { grid-template-columns: 44px minmax(0, 1fr) auto 46px 122px; grid-template-areas: "art text cols play edit"; gap: 0 16px; }
+  .plcols { grid-template-columns: repeat(var(--cols), 48px); }
+  .editing .plcols { visibility: visible; }
+  .plitem .rowbtns { grid-area: edit; display: flex; }
+}
+/* Under it: how to make the playlist on each of those sites */
+.elsewhere h3 { font-size: 26px; margin: 28px 0 4px; }
+.elsewhere ul { list-style: none; margin: 0; padding: 0; }
+.elsewhere li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px 16px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.elsewhere .srcicon { border-radius: 6px; }
+.site-text strong { font-size: 16px; }
+.site-text p { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); max-width: 62ch; }
+.site-text p strong { font-size: inherit; }
+.site-go { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+.site-copied { grid-column: 2 / -1; }
+.site-copied:empty { display: none; }
+.site-copied p { margin: 4px 0 8px; }
+.site-copied textarea { width: 100%; font: 13px/1.5 var(--font-body); resize: vertical; }
+@container pl (min-width: 760px) {
+  .elsewhere li { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; }
+  .site-go { grid-column: 3; flex-direction: column; align-items: stretch; }
+}
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

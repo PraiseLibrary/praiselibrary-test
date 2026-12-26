@@ -33,7 +33,7 @@ export function loader() {
   for (const s of songs) for (const th of s.themes) songsPerTheme.set(th, (songsPerTheme.get(th) || 0) + 1);
   const topics = TOPICS.map((x) => ({ slug: x.slug, name: x.name, to: topicLink(x, songsPerTheme) }));
   // Song for the Day: chosen when the site is built each morning (Adelaide date), from playable songs
-  // with a Bible reference, in an order that changes daily. "Another song" steps through the rest.
+  // with a Bible reference, in an order that changes daily. The rest are spares for "Discover another song" (app/lib/discover.ts).
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Adelaide" });
   let seed = [...today].reduce((h, ch) => (Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0), 2166136261);
   const rand = () => ((seed = (Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9e3779b9) >>> 0) / 4294967296);

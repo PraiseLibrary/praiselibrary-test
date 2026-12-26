@@ -62,11 +62,12 @@ export function SingPanel({ resources, songId, title, color, image, base, onPlay
             const sub = [same ? null : r.source, r.type, r.artist].filter(Boolean).join(" · ");
             return (
               <li key={r.id} className="resrow">
-                <span className="resart"><Art src={r.image} color={color} size={48} /><SourceIcon k={r.icon} size={24} /></span>
+                <Art src={r.image} color={color} size={48} />
                 <span className="restext">
                   <span className="restitle">{same ? r.source : r.title}</span>
                   <span className="muted small">{sub}{r.album && <span className="hide-xs"> · album “{r.album}”</span>}{r.blocked && " · plays on its own site"}</span>
                 </span>
+                <SourceIcon k={r.icon} size={24} />
                 {r.embed && (
                   <button type="button" className="iconbtn" aria-label={`Play ${r.source} ${r.type}`} data-warm={r.embed} onClick={() => onPlay(r)}>
                     <PlayIcon />
