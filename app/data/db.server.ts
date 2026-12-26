@@ -26,7 +26,7 @@ type RawBook = { id: number; title: string; short_name: string | null; descripti
 type RawHome = { id: number; key: string; sort_order: number | null; spine_color: string | null; spine_ink: string | null };
 type RawSong = { id: number; slug: string; title: string; alternate_title: string | null; first_line: string | null; year_written: number | null; description: string | null; composers: string | null; lyricists: string | null; themes: string | null; bible_references: string | null; copyright_notes: string | null; key: string | null };
 type RawSongBook = { song_id: number; book_id: number; song_number: number | null; page_number: number | null };
-type RawRes = { resource_id: number; song_id: number; source: string | null; resource_type: string | null; title: string | null; artist_name: string | null; channel_name: string | null; external_link: string | null; embed_url: string | null; embed_blocked: boolean | null; image_url: string | null; album_title: string | null; section: string | null; section_rank: number | null; type_rank: number | null; source_rank: number | null };
+type RawRes = { resource_id: number; song_id: number; source: string | null; resource_type: string | null; title: string | null; artist_name: string | null; channel_name: string | null; external_link: string | null; embed_url: string | null; embed_blocked: boolean | null; image_url: string | null; album_title: string | null; section: string | null; section_rank: number | null; type_rank: number | null; source_rank: number | null; source_page_url?: string | null; source_page_site?: string | null; source_page_title?: string | null };
 type RawCard = { id: number; book_label: string | null; book_color: string | null; has_playable: boolean | null; play_embed_url: string | null; primary_reference: string | null };
 
 function load() {
@@ -70,6 +70,7 @@ function load() {
       id: r.resource_id, source: r.source || "Link", type: r.resource_type || "Resource", title: r.title || r.resource_type || "Resource",
       artist: r.artist_name || r.channel_name, link: r.external_link!, embed: r.embed_blocked ? null : r.embed_url || null,
       blocked: !!r.embed_blocked, icon: sourceKey(r.source, r.external_link), image: r.image_url, album: r.album_title, section: r.section || "Listen",
+      from: r.source_page_url && r.source_page_title ? { url: r.source_page_url, site: r.source_page_site || "", title: r.source_page_title } : null,
     });
   }
   // Card artwork, as chosen by the database (same as the Bubble site): album art, then the song book's

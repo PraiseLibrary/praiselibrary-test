@@ -45,6 +45,8 @@ Also `/about/`, `/privacy/`, `/playlists/` (browser-only) and `/search/`; the la
 - Playlists (browser only, same storage as the Bubble site): `app/lib/playlists.ts`, queue `app/lib/queue.ts`.
   Which sites each song is on (the icon columns) and how to make the playlist there: `app/lib/playlistLinks.ts`,
   `app/components/ExportPlaylist.tsx`, data built by `app/lib/exportData.ts`.
+- Song page resources (`app/components/SingPanel.tsx`): the title opens the link; "From …" opens the web page the link was
+  found on (`"Source Pages"` table in Supabase, through `v_song_resources.source_page_*`).
 - Song for the day and "Discover another song" (`discover.json`, kept for the browser tab): `app/lib/discover.ts`.
 - Lyrics: only songs cleared for display (`cm_lyrics_cleared_songs()`, then `cm_song_lyrics`) are downloaded and shown.
 - About: Supabase table `Info Entries` (principles, roadmap, sources). Song for the Day: chosen at each daily build.

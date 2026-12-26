@@ -12,7 +12,7 @@ export const QUERIES = {
   books_home: "v_books_home?select=id,key,sort_order,spine_color,spine_ink&order=id",
   songs: "v_songs_full?select=id,slug,title,alternate_title,first_line,year_written,description,composers,lyricists,themes,bible_references,copyright_notes,key&status=eq.published&order=id",
   song_books: "Song%20Books?select=song_id,book_id,song_number,page_number&order=id",
-  resources: "v_song_resources?select=resource_id,song_id,source,resource_type,title,artist_name,channel_name,external_link,embed_url,embed_blocked,image_url,album_title,section,section_rank,type_rank,source_rank&order=resource_id",
+  resources: "v_song_resources?select=resource_id,song_id,source,resource_type,title,artist_name,channel_name,external_link,embed_url,embed_blocked,image_url,album_title,section,section_rank,type_rank,source_rank,source_page_url,source_page_site,source_page_title&order=resource_id",
   cards: "v_song_cards?select=id,book_label,book_color,has_playable,play_embed_url,primary_reference&order=id",
   contributors: "Song%20Contributors?select=song_id,person_id,contribution_type&order=id",
   people: "People?select=id,full_name,kind,biography,location,website&order=id",

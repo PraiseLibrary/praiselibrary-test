@@ -59,14 +59,21 @@ export function SingPanel({ resources, songId, title, color, image, base, onPlay
           {k.items.map((r) => {
             // Most links are simply titled with the song's name; then the site they are on says more.
             const same = [title.toLowerCase(), plain].includes(r.title.trim().toLowerCase());
-            const sub = [same ? null : r.source, r.type, r.artist].filter(Boolean).join(" · ");
+            // The page the link was found on already names the site, so it isn't said twice.
+            const ownSite = r.from?.site === r.source;
+            const sub = [same || ownSite ? null : r.source, r.type, r.artist].filter(Boolean).join(" · ");
+            const opened = () => trackClick(songId, r.id);
             return (
-              <li key={r.id} className="resrow">
+              <li key={r.id} className={`resrow${r.from ? " has-from" : ""}`}>
                 <Art src={r.image} color={color} size={48} />
                 <span className="restext">
-                  <span className="restitle">{same ? r.source : r.title}</span>
+                  <a className="restitle" href={r.link} target="_blank" rel="noopener" onClick={opened}>{same ? r.source : r.title}<span className="vh"> ({same ? r.type : `on ${r.source}`}, opens in a new tab)</span></a>
                   <span className="muted small">{sub}{r.album && <span className="hide-xs"> · album “{r.album}”</span>}{r.blocked && " · plays on its own site"}</span>
                 </span>
+                {r.from && (
+                  <span className="resfrom small">From <a href={r.from.url} target="_blank" rel="noopener">{same && ownSite ? r.from.title : `${r.from.site}: ${r.from.title}`}<span className="vh"> (opens in a new tab)</span></a></span>
+                )}
+                <span className="resbtns">
                 <SourceIcon k={r.icon} size={24} />
                 {r.embed && (
                   <button type="button" className="iconbtn" aria-label={`Play ${r.source} ${r.type}`} data-warm={r.embed} onClick={() => onPlay(r)}>
@@ -74,7 +81,8 @@ export function SingPanel({ resources, songId, title, color, image, base, onPlay
                   </button>
                 )}
                 {r.embed && r.section === "Listen" && <AddToPlaylist compact item={{ ...base, r: r.id, d: `${r.source} · ${r.type}`, t: r.type, u: r.embed, i: r.image || image }} what={`this ${r.source} ${r.type.toLowerCase()}`} />}
-                <a href={r.link} target="_blank" rel="noopener" className="iconbtn ghost" aria-label={`Open on ${r.source}`} onClick={() => trackClick(songId, r.id)}><Icon name="out" size={18} width={2} /></a>
+                <a href={r.link} target="_blank" rel="noopener" className="iconbtn ghost" aria-label={`Open on ${r.source}`} onClick={opened}><Icon name="out" size={18} width={2} /></a>
+                </span>
               </li>
             );
           })}

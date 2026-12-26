@@ -9,6 +9,8 @@ export type Book = {
 export type Resource = {
   id: number; source: string; type: string; title: string; artist: string | null; link: string;
   embed: string | null; blocked: boolean; icon: string; image: string | null; album: string | null; section: string;
+  /** The web page the link was found on, such as The Worship Book's "Blue sound files" page. */
+  from: { url: string; site: string; title: string } | null;
 };
 export type BookEntry = { bookKey: string; bookTitle: string; bookShort: string; number: number | null; page: number | null };
 export type Song = {

@@ -196,10 +196,21 @@ a.songrow-text:hover .songrow-title { color: var(--gold-ink); }
 @media (prefers-color-scheme: dark) { .kind[aria-selected="true"] .kind-pic { border-color: #e6b95c; } }
 @media (max-width: 480px) { .kind-pic { width: 74px; height: 74px; } .kind-pic svg { width: 36px; height: 36px; } .kinds { gap: 16px 8px; } }
 .res { list-style: none; padding: 0; margin: 0; }
-.resrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.resrow { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.resrow.has-from { grid-template-areas: "art text btns" "art from btns"; }
+.has-from > .art { grid-area: art; }
+.has-from > .restext { grid-area: text; align-self: end; }
+/* Where the link was found: under the title, or right across the row on phones */
+.resfrom { grid-area: from; align-self: start; color: var(--ink-3); overflow-wrap: anywhere; }
+.resfrom a { display: inline-block; padding: 3px 0; color: inherit; text-underline-offset: 3px; }
+.resfrom a:hover { color: var(--gold-ink); }
+.resbtns { display: flex; align-items: center; gap: 12px; }
+.has-from > .resbtns { grid-area: btns; }
 .resrow .art { width: 48px; height: 48px; }
 .restext { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .restitle { font-weight: 600; overflow-wrap: anywhere; line-height: 1.35; }
+a.restitle { color: var(--ink); text-decoration: none; align-self: flex-start; padding: 4px 0; margin: -4px 0; }
+a.restitle:hover { color: var(--gold-ink); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--cut-card); padding: 20px 24px; margin: 28px 0; }
 .card h2, .card h2.label { margin-top: 0; }
 dt { color: var(--ink-3); }
@@ -449,7 +460,11 @@ ul.plain li:last-child { border-bottom: 0; }
 .sortctl { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
 .sortctl .select { min-width: 0; flex: 0 1 170px; }
 .btn.sq { color: var(--ink-2); }
-@media (max-width: 420px) { .resrow .iconbtn { width: 40px; height: 40px; } .resrow { gap: 8px; } }
+@media (max-width: 420px) { .resrow .iconbtn { width: 40px; height: 40px; } .resrow, .resbtns { column-gap: 8px; } }
+@media (max-width: 560px) {
+  .resrow.has-from { grid-template-areas: "art text btns" ". from from"; }
+  .has-from > .restext { align-self: center; }
+}
 #bible-book { scroll-margin-top: 76px; }
 /* Featured passages, whole-book links */
 .featured-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
