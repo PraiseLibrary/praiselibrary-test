@@ -42,7 +42,7 @@ export function BiblePanel({ refs }: { refs: string[] }) {
   return (
     <section className="bible" ref={box} aria-labelledby="bible-h">
       <div className="bible-head">
-        <h2 id="bible-h">{refs.length > 1 ? "Bible references" : "Bible reference"}</h2>
+        <h2 id="bible-h">{refs.length > 1 ? "Bible References" : "Bible Reference"}</h2>
         <span className="pillselect">
           <select value={version} onChange={(e) => pick(e.target.value as V)} aria-label="Bible version">
             {VERSIONS.map((v) => <option key={v}>{v}</option>)}
