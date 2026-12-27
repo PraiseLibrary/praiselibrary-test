@@ -37,7 +37,7 @@ export default function AlbumPage() {
           ...(a.artist && a.artist !== "Various" ? { byArtist: { "@type": "MusicGroup", name: a.artist } } : {}), ...(a.year ? { datePublished: String(a.year) } : {}), ...(a.cover ? { image: a.cover } : {}) },
         breadcrumbLd([{ name: "Praise Library", path: "/" }, { name: "Albums", path: "/albums/" }, { name: a.title, path: `/albums/${a.slug}/` }]),
       ]} />
-      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <Link to="/albums">Albums</Link> › <span aria-current="page">{a.title}</span></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <Link to="/albums/">Albums</Link> › <span aria-current="page">{a.title}</span></nav>
       <header className="book-head">
         {a.cover ? <img src={a.cover} alt={`${a.title} cover`} className="cover square" width={128} height={128} /> : null}
         <div>

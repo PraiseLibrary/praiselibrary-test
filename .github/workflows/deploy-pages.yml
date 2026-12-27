@@ -19,6 +19,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # GitHub turns scheduled runs off after 60 days with no changes to the repository, which would stop
+  # new songs appearing. Re-enabling the workflow on each daily run resets that clock.
+  keep-daily-build-on:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
     runs-on: ubuntu-latest
     env:

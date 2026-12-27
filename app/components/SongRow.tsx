@@ -28,7 +28,7 @@ export function SongRow({ s, number, note }: { s: Card; number?: number | null; 
     <li className={`songrow${number != null ? " numbered" : ""}`}>
       {number != null && <span className="num">{number}</span>}
       <Art src={s.image} color={s.color} label={s.label} />
-      <Link to={`/song/${s.slug}`} className="songrow-text">
+      <Link to={`/song/${s.slug}/`} className="songrow-text">
         <span className="songrow-title">{s.title}</span>
         <span className="songrow-sub">
           {showLine && <span className="fl">{cleanLine(s.firstLine)}</span>}

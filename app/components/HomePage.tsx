@@ -137,13 +137,13 @@ function SongOfDay({ d, t }: { d: HomeData; t: T }) {
           )}
         </div>
         <div className="sod-song">
-          <Link to={`/song/${s.slug}`} className="sod-title">{s.title}</Link>
+          <Link to={`/song/${s.slug}/`} className="sod-title">{s.title}</Link>
           {line && <p className="sod-line">“{line}”</p>}
           {book && <p className="sod-meta">{book}{num ? ` ${num}` : ""}{s.refs ? `, ${s.refs}` : ""}</p>}
         </div>
         <p className="sod-actions">
           {s.playUrl && <button type="button" className="btn primary" data-warm={s.playUrl} onClick={() => playDay(s)}><PlayIcon /> {t["Play button"] || "Play"}</button>}
-          {t["Open song button"] && <Link className="btn ghost" to={`/song/${s.slug}`}>{t["Open song button"]}</Link>}
+          {t["Open song button"] && <Link className="btn ghost" to={`/song/${s.slug}/`}>{t["Open song button"]}</Link>}
           {t["Another song button"] && <button ref={again} type="button" className="btn plain" onPointerEnter={loadPool} onFocus={loadPool} onClick={x.another}><Icon name="again" size={20} width={2} /> {t["Another song button"]}</button>}
         </p>
         {x.at > 0 && (
@@ -192,7 +192,7 @@ function Lists({ d, t }: { d: HomeData; t: T }) {
   return (
     <div className="lists">
       <ListBlock title={t["Recently added title"] || "Recently added"} to="/songs/?sort=added" more={t["Recently added link"] || undefined} songs={home?.newly.length ? home.newly : d.newest} />
-      <ListBlock title={t["Popular title"] || "Popular"} to="/songs" more={t["Popular link"] || undefined} songs={home?.popular || []} />
+      <ListBlock title={t["Popular title"] || "Popular"} to="/songs/" more={t["Popular link"] || undefined} songs={home?.popular || []} />
     </div>
   );
 }
@@ -211,8 +211,8 @@ export function HomePage({ d, faq }: { d: HomeData; faq: React.ReactNode }) {
       <hr className="rule" />
       <CoverRow
         title={t["Popular albums title"] || "Popular albums"}
-        link={t["Popular albums link"] ? { to: "/albums", text: t["Popular albums link"] } : undefined}
-        items={d.albums.map((a) => ({ key: a.slug, to: `/albums/${a.slug}`, title: a.title, sub: a.artist, image: a.cover }))}
+        link={t["Popular albums link"] ? { to: "/albums/", text: t["Popular albums link"] } : undefined}
+        items={d.albums.map((a) => ({ key: a.slug, to: `/albums/${a.slug}/`, title: a.title, sub: a.artist, image: a.cover }))}
       />
       <hr className="rule" />
       <div className="wrap"><Lists d={d} t={t} /></div>

@@ -112,7 +112,7 @@ function OpenList({ list, onDeleted }: { list: PList; onDeleted: () => void }) {
               <li key={k} className="plitem">
                 <Art src={it.i} color={null} size={44} />
                 {it.g ? (
-                  <Link to={`/song/${it.g}`} className="songrow-text pltext">
+                  <Link to={`/song/${it.g}/`} className="songrow-text pltext">
                     <span className="songrow-title">{name}</span>
                     <span className="songrow-sub">{[it.l?.replace("#", ""), it.r && it.d ? `Recording: ${cleanLine(it.d)}` : null, picksReady() && !q ? "No recording to play" : null].filter(Boolean).join(" · ")}</span>
                   </Link>

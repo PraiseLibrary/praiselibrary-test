@@ -21,7 +21,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
         <title>Offline | Praise Library</title>
         <h1>You're offline</h1>
         <p className="muted">This page hasn't been saved on this device yet. Pages you've opened before, the book lists, All songs and search still work without a signal.</p>
-        <p><Link className="btn" to="/">Home</Link> <Link className="btn ghost" to="/songs">All songs</Link> <Link className="btn ghost" to="?search=1">Search</Link></p>
+        <p><Link className="btn" to="/">Home</Link> <Link className="btn ghost" to="/songs/">All songs</Link> <Link className="btn ghost" to="?search=1">Search</Link></p>
       </>
     );
   }
@@ -32,7 +32,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
       <h1>{notFound ? "We couldn't find that page" : "Something went wrong"}</h1>
       <p className="muted">{notFound ? `The link may be old or mistyped${hydrated ? ` (${pathname})` : ""}.` : "Please check your connection and try again."}</p>
       <p>
-        <Link className="btn" to="/">Home</Link> <Link className="btn ghost" to="/songs">All songs</Link>{" "}
+        <Link className="btn" to="/">Home</Link> <Link className="btn ghost" to="/songs/">All songs</Link>{" "}
         <Link className="btn ghost" to="?search=1">Search</Link>
         {!notFound && <> <button type="button" className="btn ghost" onClick={() => location.reload()}>Try again</button></>}
       </p>

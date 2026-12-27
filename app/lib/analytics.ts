@@ -48,15 +48,19 @@ function pageInfo(path: string): Record<string, string> {
 export function usePageViews() {
   const loc = useLocation();
   useEffect(() => { load(); }, []);
+  // The search pop-up adds ?search=1 to the address; opening or closing it is not a new page.
+  const q = new URLSearchParams(loc.search);
+  q.delete("search");
+  const query = q.toString() ? `?${q}` : "";
   useEffect(() => {
     if (!analyticsOn()) return;
     const t = setTimeout(() => {
       track("pl_page_view", {
-        page_path: loc.pathname, page_search: loc.search, page_title: document.title,
+        page_path: loc.pathname, page_search: query, page_title: document.title,
         ...pageInfo(loc.pathname),
         song_id: document.querySelector<HTMLElement>("[data-song-id]")?.dataset.songId,
       });
     }, 60);
     return () => clearTimeout(t);
-  }, [loc.pathname, loc.search]);
+  }, [loc.pathname, query]);
 }

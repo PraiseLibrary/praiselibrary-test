@@ -107,11 +107,11 @@ export default function Home() {
     if (view === "detail" && p.get("song")) {
       fetch(`${import.meta.env.BASE_URL}song-ids.json`).then((r) => r.json()).then((ids: Record<string, string>) => {
         const slug = ids[p.get("song")!];
-        go(slug ? `/song/${slug}` : "/songs");
-      }).catch(() => go("/songs"));
-    } else if (view === "book" && p.get("coll")) go(`/books/${p.get("coll")}`);
-    else if (view === "bible") go("/bible");
-    else if (view === "browse") go("/songs");
+        go(slug ? `/song/${slug}/` : "/songs/");
+      }).catch(() => go("/songs/"));
+    } else if (view === "book" && p.get("coll")) go(`/books/${p.get("coll")}/`);
+    else if (view === "bible") go("/bible/");
+    else if (view === "browse") go("/songs/");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>

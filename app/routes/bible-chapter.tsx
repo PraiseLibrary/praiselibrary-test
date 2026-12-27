@@ -28,7 +28,7 @@ export default function BibleChapter() {
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "Praise Library", path: "/" }, { name: "By Bible chapter", path: "/bible/" }, { name: chapter, path: `/bible/${slug}/` }])} />
-      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <Link to="/bible">By Bible chapter</Link> › <span aria-current="page">{chapter}</span></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <Link to="/bible/">By Bible chapter</Link> › <span aria-current="page">{chapter}</span></nav>
       <h1>Songs based on {chapter}</h1>
       <p className="muted">{songs.length} song{songs.length > 1 ? "s" : ""} in the library draw on {chapter}.</p>
       <ul className="songlist">{songs.map((s) => <SongRow key={s.id} s={s} />)}</ul>

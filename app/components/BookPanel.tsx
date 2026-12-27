@@ -81,7 +81,7 @@ export function BookPanel({ book }: { book: Props }) {
       {book.chapters.map((c) => (
         <section key={c.slug} id={idOf(c)} className="chsec">
           <div className="chsec-head">
-            <h3 tabIndex={-1}><Link to={`/bible/${c.slug}`}>{c.n ? c.chapter : `${c.chapter} (whole book)`}</Link></h3>
+            <h3 tabIndex={-1}><Link to={`/bible/${c.slug}/`}>{c.n ? c.chapter : `${c.chapter} (whole book)`}</Link></h3>
             <span className="chsec-n">{c.count} song{c.count === 1 ? "" : "s"}</span>
           </div>
           {items ? (

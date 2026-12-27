@@ -92,7 +92,7 @@ export default function SongPage() {
         <div className="song-head-text">
           {s.books.length > 0 && (
             <p className="song-books">
-              {s.books.map((e) => <Link key={e.bookKey} to={`/books/${e.bookKey}`}>{e.bookShort}{e.number != null ? ` ${e.number}` : ""}</Link>)}
+              {s.books.map((e) => <Link key={e.bookKey} to={`/books/${e.bookKey}/`}>{e.bookShort}{e.number != null ? ` ${e.number}` : ""}</Link>)}
             </p>
           )}
           <h1>{s.title}</h1>
@@ -116,7 +116,7 @@ export default function SongPage() {
             <Fact name={s.books.length > 1 ? "Song books" : "Song book"}>
               {s.books.map((e) => (
                 <span key={e.bookKey} className="block">
-                  <Link to={`/books/${e.bookKey}`}>{e.bookTitle}</Link>
+                  <Link to={`/books/${e.bookKey}/`}>{e.bookTitle}</Link>
                   {(e.number != null || e.page) && <span className="muted block">{[e.number != null ? `Number ${e.number}` : null, e.page ? `${e.number != null ? "page" : "Page"} ${e.page}` : null].filter(Boolean).join(", ")}</span>}
                 </span>
               ))}
@@ -126,14 +126,14 @@ export default function SongPage() {
           {s.lyricists.length > 0 && <Fact name="Words">{s.lyricists.join(", ")}</Fact>}
           {s.albums.length > 0 && (
             <Fact name={s.albums.length > 1 ? "Albums" : "Album"}>
-              {s.albums.map((a) => <span key={a.id} className="block"><Link to={`/albums/${a.slug}`}>{a.title}</Link>{a.year ? <span className="muted"> {a.year}</span> : null}</span>)}
+              {s.albums.map((a) => <span key={a.id} className="block"><Link to={`/albums/${a.slug}/`}>{a.title}</Link>{a.year ? <span className="muted"> {a.year}</span> : null}</span>)}
             </Fact>
           )}
           {s.year && <Fact name="Written">{s.year}</Fact>}
           {s.key && <Fact name="Key">{s.key}</Fact>}
           {s.refs.length > 0 && (
             <Fact name="Bible">
-              {s.refs.map((r, i) => <span key={r}>{i > 0 && ", "}<Link to={`/bible/${refSlug(chapterOf(r))}`}>{r}</Link></span>)}
+              {s.refs.map((r, i) => <span key={r}>{i > 0 && ", "}<Link to={`/bible/${refSlug(chapterOf(r))}/`}>{r}</Link></span>)}
             </Fact>
           )}
           {s.themes.length > 0 && (
@@ -170,15 +170,15 @@ export default function SongPage() {
         <CoverRow
           key={g.chapter}
           small
-          title={<>More songs from <Link to={`/bible/${g.slug}`}>{g.chapter}</Link></>}
-          items={g.songs.map((c) => ({ key: c.id, to: `/song/${c.slug}`, title: c.title, sub: (c.label || "").replace("#", "") || c.composers, image: c.image, color: c.color, label: c.label }))}
+          title={<>More songs from <Link to={`/bible/${g.slug}/`}>{g.chapter}</Link></>}
+          items={g.songs.map((c) => ({ key: c.id, to: `/song/${c.slug}/`, title: c.title, sub: (c.label || "").replace("#", "") || c.composers, image: c.image, color: c.color, label: c.label }))}
         />
       ))}
 
       {around && (around.prev || around.next) && (
         <nav className="around wrap" aria-label={`Next and previous in the ${around.book} book`}>
-          {around.prev ? <Link to={`/song/${around.prev.card.slug}`}><Icon name="prev" size={20} width={2} />{around.book} {around.prev.number}</Link> : <span />}
-          {around.next ? <Link to={`/song/${around.next.card.slug}`}>{around.book} {around.next.number}<Icon name="next" size={20} width={2} /></Link> : <span />}
+          {around.prev ? <Link to={`/song/${around.prev.card.slug}/`}><Icon name="prev" size={20} width={2} />{around.book} {around.prev.number}</Link> : <span />}
+          {around.next ? <Link to={`/song/${around.next.card.slug}/`}>{around.book} {around.next.number}<Icon name="next" size={20} width={2} /></Link> : <span />}
         </nav>
       )}
 
@@ -199,7 +199,7 @@ function Composers({ s }: { s: { composers: string[]; composerLinks: { id: numbe
     <>
       {names.map((n, i) => {
         const p = linked.get(n.toLowerCase()) || (s.composerLinks.length === names.length ? s.composerLinks[i] : undefined);
-        return <span key={n}>{i > 0 && ", "}{p ? <Link to={`/composers/${p.slug}`}>{n}</Link> : n}</span>;
+        return <span key={n}>{i > 0 && ", "}{p ? <Link to={`/composers/${p.slug}/`}>{n}</Link> : n}</span>;
       })}
     </>
   );

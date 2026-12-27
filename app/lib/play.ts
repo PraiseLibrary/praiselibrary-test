@@ -17,7 +17,7 @@ export function visitorId() {
 export function playItem(p: PlayItem) {
   if (typeof window === "undefined" || !p.url) return;
   const sub = [p.composers, p.label].filter(Boolean).join(" · ");
-  window.CMPlayer?.load({ url: p.url, title: p.title, sub, href: `/song/${p.slug}` });
+  window.CMPlayer?.load({ url: p.url, title: p.title, sub, href: `/song/${p.slug}/` });
   setNowPlaying(p.url, p.songId);
   track("pl_play", { song_id: p.songId, song_slug: p.slug, resource_id: p.resourceId, source: p.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] });
   // Count plays only on the real site, not on preview builds.

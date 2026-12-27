@@ -26,7 +26,7 @@ export default function Albums() {
         {albums.map((a) => (
           <li key={a.slug} className="songrow">
             <Art src={a.cover} color={null} size={56} />
-            <Link to={`/albums/${a.slug}`} className="songrow-text">
+            <Link to={`/albums/${a.slug}/`} className="songrow-text">
               <span className="songrow-title">{a.title}</span>
               <span className="songrow-sub">{[a.artist, a.year, `${a.count} song${a.count > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}</span>
             </Link>

@@ -70,7 +70,7 @@ export function SearchResults({ r, replace, limit, onMore, full }: { r: ReturnTy
           <ul className="list">
             {r.books.map((b) => (
               <li key={b.key}>
-                <Link to={`/books/${b.key}`} replace={replace} className="hit">
+                <Link to={`/books/${b.key}/`} replace={replace} className="hit">
                   <span className="hit-text"><span className="hit-title">{b.title}</span><span className="muted small">Book</span></span>
                 </Link>
               </li>
@@ -87,7 +87,7 @@ export function SearchResults({ r, replace, limit, onMore, full }: { r: ReturnTy
         {(hidden > 0 || r.capped) && onMore && <p className="small"><button type="button" className="linkbtn" onClick={onMore}>See all results</button></p>}
         {r.nothing && (
           <p className="muted">
-            No songs match. Try fewer words, or <Link to="/songs" replace={replace}>browse all songs</Link>. Something missing?{" "}
+            No songs match. Try fewer words, or <Link to="/songs/" replace={replace}>browse all songs</Link>. Something missing?{" "}
             <a href={`mailto:${CONTACT}?subject=Missing%20song`}>Tell us</a>.
           </p>
         )}
@@ -99,7 +99,7 @@ function HitRow({ h, replace }: { h: Hit; replace?: boolean }) {
   const line = cleanLine(h.first_line);
   return (
     <li>
-      <Link to={`/song/${h.slug}`} replace={replace} className="hit">
+      <Link to={`/song/${h.slug}/`} replace={replace} className="hit">
         <Art src={h.image_url} color={h.book_color} size={40} label={h.book_label} />
         <span className="hit-text">
           <span className="hit-title">{h.title}</span>

@@ -24,7 +24,7 @@ export default function Composers() {
       <p className="muted">Composers credited in the library. Many Green Hymn Book credits are still being added.</p>
       <ul className="plainlist cols">
         {people.map((p) => (
-          <li key={p.slug}><Link to={`/composers/${p.slug}`}>{p.name}</Link> <span className="muted small">{p.count}</span></li>
+          <li key={p.slug}><Link to={`/composers/${p.slug}/`}>{p.name}</Link> <span className="muted small">{p.count}</span></li>
         ))}
       </ul>
     </>

@@ -38,7 +38,7 @@ export default function BookPage() {
     // "07", " 7 " and "#7" all mean 7. Two songs can share a number: then list both.
     const n = parseInt(num.replace(/\D/g, ""), 10);
     const hits = Number.isFinite(n) ? entries.filter((x) => x.number === n) : [];
-    if (hits.length === 1) navigate(`/song/${hits[0].card.slug}`);
+    if (hits.length === 1) navigate(`/song/${hits[0].card.slug}/`);
     else { setChoices(hits); setMissing(hits.length === 0); }
   };
   const crumbs = [{ name: "Praise Library", path: "/" }, { name: b.title, path: `/books/${b.key}/` }];
@@ -75,7 +75,7 @@ export default function BookPage() {
           {choices.length > 1 && (
             <p className="small" role="status">
               {choices.length} songs share that number:{" "}
-              {choices.map((c, i) => <span key={c.card.id}>{i ? " · " : ""}<Link to={`/song/${c.card.slug}`}>{c.card.title}</Link></span>)}
+              {choices.map((c, i) => <span key={c.card.id}>{i ? " · " : ""}<Link to={`/song/${c.card.slug}/`}>{c.card.title}</Link></span>)}
             </p>
           )}
         </div>

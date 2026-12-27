@@ -13,7 +13,7 @@ export function useRenamedRedirect() {
       .then((r) => r.json())
       .then((ids: Record<string, Record<string, string>>) => {
         const slug = ids[m[1]]?.[m[2]];
-        if (slug && !pathname.includes(`/${slug}`)) navigate(`/${m[1]}/${slug}`, { replace: true });
+        if (slug && !pathname.includes(`/${slug}`)) navigate(`/${m[1]}/${slug}/`, { replace: true });
       })
       .catch(() => {});
   }, [pathname, navigate]);

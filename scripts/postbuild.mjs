@@ -13,7 +13,6 @@ const base = (process.env.BASE_PATH || "/").replace(/^\/|\/$/g, "");
 const SITE = (process.env.SITE_URL || "https://songs.praiselibrary.com").replace(/\/$/, "");
 const NOINDEX = process.env.NOINDEX === "1";
 const client = "build/client";
-const today = new Date().toISOString().slice(0, 10);
 
 // 1. Flatten
 if (existsSync(join(client, "index.html")) && existsSync(join(client, base || "__none__"))) {
@@ -72,7 +71,7 @@ const order = (u) => (u === "/" ? 0 : u === "/songs" ? 1 : u === "/bible" ? 2 : 
 pages.sort((a, b) => order(a) - order(b) || a.localeCompare(b));
 const PRIVATE = new Set(["/playlists", "/search"]); // pages with nothing of their own to index
 const urls = pages.filter((p) => !PRIVATE.has(p)).map((p) => (p === "/" ? "/" : `${p.replace(/\/$/, "")}/`));
-writeFileSync(join(client, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+writeFileSync(join(client, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(join(client, "robots.txt"), NOINDEX ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 const read = (n) => JSON.parse(readFileSync(join("data/cache", `${n}.json`), "utf8"));

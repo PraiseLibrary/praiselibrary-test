@@ -94,7 +94,7 @@ function ReadingSongs({ label, count }: { label: string; count: number }) {
         songs === null ? <p className="muted small">Loading…</p> : (
           <>
             <ul className="songlist">{songs.map((c) => <SongRow key={c.id} s={c} />)}</ul>
-            <p className="small"><Link to={`/bible/${refSlug(first)}`}>All songs on {first} →</Link></p>
+            <p className="small"><Link to={`/bible/${refSlug(first)}/`}>All songs on {first} →</Link></p>
           </>
         )
       )}

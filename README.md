@@ -54,7 +54,7 @@ Also `/about/`, `/privacy/`, `/playlists/` (browser-only) and `/search/`; the la
 ## Rules
 - Never commit keys or secrets. Supabase's public (publishable) key may be used in the browser; anything else
   stays in Supabase Edge Function secrets.
-- Keep song addresses stable: `/songs/<slug>`. Slugs never change once public.
+- Keep song addresses stable: `/song/<slug>/`. Slugs never change once public.
 - Design tokens are in `app/app.css`: navy `#1f2a54`, gold `#c99a37`, paper `#faf6ee`, terracotta `#b9502f` for small touches,
   Cormorant Garamond for headings and Inter for everything else (the "Illuminated" look, 26 Dec 2026). Use the `--cut-*`
   shapes for buttons and pictures, and `app/components/Icons.tsx` for icons.

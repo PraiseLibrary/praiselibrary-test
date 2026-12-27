@@ -24,7 +24,7 @@ export function BookShelf({ books, t }: { books: ShelfBook[]; t: Record<string, 
           {books.map((b, i) => (
             <Link
               key={b.key}
-              to={`/books/${b.key}`}
+              to={`/books/${b.key}/`}
               role="button"
               aria-expanded={open === b.key}
               aria-controls={`preview-${b.key}`}
@@ -49,19 +49,19 @@ export function BookShelf({ books, t }: { books: ShelfBook[]; t: Record<string, 
               <div className={`spread-l ink-${b.spineInk}`} style={{ ["--c" as string]: b.spine }}>
                 <h3>{b.title}</h3>
                 <p>{b.count} songs</p>
-                <Link to={`/books/${b.key}`}>{t["Book preview link"] || "Open the whole book"}</Link>
+                <Link to={`/books/${b.key}/`}>{t["Book preview link"] || "Open the whole book"}</Link>
               </div>
               <div className="spread-r">
                 {t["Book preview title"] && <p className="spread-h">{t["Book preview title"]}</p>}
                 <ol>
                   {b.top.map((s) => (
-                    <li key={s.slug}><Link to={`/song/${s.slug}`}><span className="spread-n">{s.number ?? ""}</span> <span className="spread-t">{s.name}</span></Link></li>
+                    <li key={s.slug}><Link to={`/song/${s.slug}/`}><span className="spread-n">{s.number ?? ""}</span> <span className="spread-t">{s.name}</span></Link></li>
                   ))}
                 </ol>
               </div>
             </div>
           ))}
-          {t["Books link"] && <Link className="shelf-all" to="/songs" hidden={!!open}>{t["Books link"]}</Link>}
+          {t["Books link"] && <Link className="shelf-all" to="/songs/" hidden={!!open}>{t["Books link"]}</Link>}
         </div>
       </div>
       <div className="plank plank-full" aria-hidden="true" />

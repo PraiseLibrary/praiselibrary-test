@@ -63,7 +63,7 @@ function AddPopup({ item, what, onClose }: { item: PItem; what: string; onClose:
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="New playlist name" aria-label="New playlist name" />
           <button className="btn" type="submit">Create and add</button>
         </form>
-        {msg && <p role="status" className="small">{msg} <Link to="/playlists" onClick={onClose}>Open Playlists</Link></p>}
+        {msg && <p role="status" className="small">{msg} <Link to="/playlists/" onClick={onClose}>Open Playlists</Link></p>}
         <p><button type="button" className="btn ghost" onClick={onClose}>Done</button></p>
       </div>
     </div>

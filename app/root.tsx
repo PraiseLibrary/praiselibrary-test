@@ -138,10 +138,10 @@ export default function App() {
             <Logo />
           </Link>
           <nav className="topnav" aria-label="Main">
-            <NavLink to="/songs">Songs</NavLink>
-            <NavLink to="/bible">By Bible</NavLink>
-            <NavLink to="/playlists">Playlists</NavLink>
-            <NavLink to="/about">About</NavLink>
+            <NavLink to="/songs/">Songs</NavLink>
+            <NavLink to="/bible/">By Bible</NavLink>
+            <NavLink to="/playlists/">Playlists</NavLink>
+            <NavLink to="/about/">About</NavLink>
           </nav>
           {!hasSearchBox && <button type="button" className="searchbtn" onClick={openSearch} aria-label="Search songs">
             <Icon name="search" width={2.2} />
@@ -162,7 +162,7 @@ export default function App() {
 
 /** Phone tab bar (as on the Bubble site): always in reach of a thumb. Hidden on wider screens. */
 function TabBar() {
-  const tabs: [string, string, IconName][] = [["/", "Home", "home"], ["/songs", "Songs", "songs"], ["/bible", "By Bible", "bible"], ["/playlists", "Playlists", "playlists"], ["/about", "About", "about"]];
+  const tabs: [string, string, IconName][] = [["/", "Home", "home"], ["/songs/", "Songs", "songs"], ["/bible/", "By Bible", "bible"], ["/playlists/", "Playlists", "playlists"], ["/about/", "About", "about"]];
   return (
     <nav className="tabbar" aria-label="Sections">
       {tabs.map(([to, label, icon]) => (
@@ -191,9 +191,9 @@ function Footer() {
         backing tracks, sheet music and lyrics hosted by their owners; it does not host audio.
       </p>
       <p className="foot-links">
-        <Link to="/songs">All songs</Link> <Link to="/bible">By Bible chapter</Link> <Link to="/albums">Albums</Link>{" "}
-        <Link to="/composers">Composers</Link> <Link to="/playlists">Playlists</Link> <Link to="/about">About</Link>{" "}
-        <Link to="/privacy">Privacy</Link>
+        <Link to="/songs/">All songs</Link> <Link to="/bible/">By Bible chapter</Link> <Link to="/albums/">Albums</Link>{" "}
+        <Link to="/composers/">Composers</Link> <Link to="/playlists/">Playlists</Link> <Link to="/about/">About</Link>{" "}
+        <Link to="/privacy/">Privacy</Link>
       </p>
       <p>
         Suggest a song or report a problem: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>

@@ -66,7 +66,7 @@ export default function Bible() {
               <li key={f.reference} className="card">
                 <h3>{f.reference}</h3>
                 {f.quote && <p className="quote">{f.quote}</p>}
-                {f.slug ? <Link to={`/bible/${f.slug}`}>{f.count} song{f.count === 1 ? "" : "s"} on {f.reference} →</Link> : <span className="muted small">{f.count} songs</span>}
+                {f.slug ? <Link to={`/bible/${f.slug}/`}>{f.count} song{f.count === 1 ? "" : "s"} on {f.reference} →</Link> : <span className="muted small">{f.count} songs</span>}
               </li>
             ))}
           </ul>
@@ -95,7 +95,7 @@ export default function Bible() {
         <summary>Every chapter with songs</summary>
         {books.filter((b) => b.chapters.length).map((b) => (
           <p key={b.name} className="chapters"><strong>{b.name}</strong>{" "}
-            {b.chapters.map((c) => <Link key={c.slug} to={`/bible/${c.slug}`} className="chap">{c.n}<span className="chap-n">{c.count}</span></Link>)}
+            {b.chapters.map((c) => <Link key={c.slug} to={`/bible/${c.slug}/`} className="chap">{c.n}<span className="chap-n">{c.count}</span></Link>)}
           </p>
         ))}
       </details>
