@@ -5,7 +5,7 @@ The plan and the reasons for each choice are in the project doc `claude/architec
 
 **Status: migration step 2, the song site.** Every song, book and Bible-chapter page, at the same addresses as
 the old song site (`songs.praiselibrary.com`), with the floating player, live search and the full song page.
-The preview runs on GitHub Pages and is marked `noindex` until cutover.
+It is live at `songs.praiselibrary.com` on GitHub Pages, so every push to `main` goes straight to visitors.
 
 ## Stack
 - React 19 with React Router 8 in framework mode, pre-rendered to static HTML files (`ssr: false` plus `prerender`).
@@ -25,7 +25,7 @@ npm ci
 npm run data            # download song data from Supabase (or: npm run data:fixture for the offline sample)
 npm run dev             # local development
 npm run build           # pre-render every page into build/client, plus sitemap.xml, robots.txt and llms.txt
-# GitHub Pages preview: BASE_PATH=/praiselibrary-web/ NOINDEX=1 npm run build
+# A hidden test copy under a sub-folder: BASE_PATH=/praiselibrary-web/ NOINDEX=1 npm run build
 ```
 Pushing to `main` deploys to GitHub Pages (`.github/workflows/deploy-pages.yml`).
 

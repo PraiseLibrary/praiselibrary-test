@@ -1,4 +1,4 @@
-name: Build and deploy the preview site
+name: Build and deploy songs.praiselibrary.com
 
 # Fetches the song data from Supabase, pre-renders every page and publishes to GitHub Pages.
 # Runs on every push, daily (so new songs appear), and from the "Run workflow" button.
@@ -34,11 +34,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # Preview address. At cutover these change to "/" and the real domain, and NOINDEX is removed.
-      BASE_PATH: /praiselibrary-web/
+      # The live song site. The domain itself is set in Settings → Pages.
+      BASE_PATH: /
       SITE_URL: https://songs.praiselibrary.com
-      PREVIEW_URL: https://praiselibrary.github.io/praiselibrary-web # link-preview picture; remove at cutover
-      NOINDEX: "1"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
