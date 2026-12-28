@@ -49,6 +49,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en-AU">
       <head>
         <meta charSet="utf-8" />
+        {/* GitHub Pages also serves Home at /index, the old Bubble site's name for its main page. Correct the address
+            before the app starts, or the app looks for a page called "index" while Home is on the screen. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(/\\/index(\\.html)?$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/index(\\.html)?$/,"")+location.search+location.hash)` }} />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#1f2a54" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
