@@ -13,8 +13,10 @@ export function loader({ params }: { params: { slug?: string } }) {
   const id = Number(String(params.slug).split("-")[0]);
   const album = albums.find((a) => a.id === id);
   if (!album) throw data("Not found", { status: 404 });
-  const tracks = (albumTracks.get(id) || []).map((t) => ({ track: t.track, card: toCard(t.song) }));
-  return { album, tracks };
+  const tracks = (albumTracks.get(id) || []).map((t) => ({ disc: t.disc, track: t.track, card: toCard(t.song) }));
+  // Albums on more than one disc are listed disc by disc, as on the record.
+  const discs = [...new Set(tracks.map((t) => t.disc))];
+  return { album, tracks, discs };
 }
 
 export function meta({ loaderData }: { loaderData?: ReturnType<typeof loader> }) {
@@ -29,7 +31,7 @@ export function meta({ loaderData }: { loaderData?: ReturnType<typeof loader> })
 }
 
 export default function AlbumPage() {
-  const { album: a, tracks } = useLoaderData<typeof loader>();
+  const { album: a, tracks, discs } = useLoaderData<typeof loader>();
   return (
     <>
       <JsonLd data={[
@@ -44,7 +46,7 @@ export default function AlbumPage() {
           <p className="label">{a.type || "Album"}</p>
           <h1>{a.title}</h1>
           <p className="muted">
-            {[a.artist, a.year, `${tracks.length} song${tracks.length > 1 ? "s" : ""} in the library`, a.label].filter(Boolean).join(" · ")}
+            {[a.artist, a.year, `${tracks.length} song${tracks.length > 1 ? "s" : ""} in the library`, a.label !== a.artist ? a.label : null].filter(Boolean).join(" · ")}
           </p>
           {a.description && <p>{a.description}</p>}
           <p className="actions">
@@ -53,7 +55,12 @@ export default function AlbumPage() {
           </p>
         </div>
       </header>
-      <ul className="songlist">{tracks.map((t) => <SongRow key={t.card.id} s={t.card} number={t.track} />)}</ul>
+      {discs.map((d) => (
+        <section key={d ?? 0}>
+          {d != null && <h2>Disc {d}</h2>}
+          <ul className="songlist">{tracks.filter((t) => t.disc === d).map((t) => <SongRow key={t.card.id} s={t.card} number={t.track} />)}</ul>
+        </section>
+      ))}
     </>
   );
 }

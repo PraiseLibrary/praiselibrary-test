@@ -131,7 +131,7 @@ export default function SongPage() {
                   <Art src={smallCover(a.image)} size={56} />
                   <span>
                     <span className="albumlink-t">{a.title}</span>
-                    <span className="muted block">{[a.track ? `${a.track.includes(",") ? "Tracks" : "Track"} ${a.track.replace(/#/g, "")}` : null, a.year].filter(Boolean).join(" · ")}</span>
+                    <span className="muted block">{[a.disc ? `Disc ${a.disc}` : null, a.track ? `${a.track.includes(",") ? "Tracks" : "Track"} ${a.track.replace(/#/g, "")}` : null, a.year].filter(Boolean).join(" · ")}</span>
                   </span>
                 </Link>
               ))}

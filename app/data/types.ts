@@ -21,7 +21,7 @@ export type Song = {
   composerLinks: PersonLink[]; albums: AlbumLink[]; lyrics: LyricStep[] | null;
 };
 export type PersonLink = { id: number; name: string; slug: string };
-export type AlbumLink = { id: number; slug: string; title: string; year: number | null; track: string | null; image: string | null };
+export type AlbumLink = { id: number; slug: string; title: string; year: number | null; disc: number | null; track: string | null; image: string | null };
 export type LyricLine = { line_no: number; part_no: number | null; voice: string | null; group_no: number | null; relation: string | null; text: string };
 export type LyricStep = { step_no: number; label: string | null; kind: string | null; name: string | null; voice: string | null; group_no: number | null; lines: LyricLine[] };
 export type Person = { id: number; slug: string; name: string; kind: string | null; bio: string | null; location: string | null; website: string | null };

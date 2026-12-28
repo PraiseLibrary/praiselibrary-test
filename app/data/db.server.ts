@@ -19,7 +19,7 @@ export const idSlug = (id: number, name: string) => `${id}-${slugify(name) || "x
 type RawPerson = { id: number; full_name: string; kind: string | null; biography: string | null; location: string | null; website: string | null };
 type RawContrib = { song_id: number; person_id: number; contribution_type: string | null };
 type RawAlbum = { id: number; title: string; album_type: string | null; year: number | null; description: string | null; label: string | null; spotify_url: string | null; cover_image_url: string | null; website: string | null };
-type RawSongAlbum = { song_id: number; album_id: number; track_number: number | null; track_label: string | null; artist: string | null };
+type RawSongAlbum = { song_id: number; album_id: number; track_number: number | null; track_label: string | null; disc_number?: number | null; artist: string | null };
 type RawInfo = { id: number | string; kind: string; sort_order: number | string | null; year_label: string | null; title: string; subtitle: string | null; body: string | null; url: string | null; url_label: string | null; status: string | null };
 
 type RawBook = { id: number; title: string; short_name: string | null; description: string | null; publisher: string | null; publish_date: number | null; website: string | null; image_url: string | null; color: string | null; buy_note?: string | null; buy_label?: string | null; buy_url?: string | null; buy_url_au?: string | null };
@@ -106,21 +106,21 @@ function load() {
 
   // Albums
   const rawAlbums = new Map(read<RawAlbum>("albums").map((a) => [a.id, a]));
-  const albumTracks = new Map<number, { song: Song; track: number | null; label: string | null; artist: string | null }[]>();
+  const albumTracks = new Map<number, { song: Song; disc: number | null; track: number | null; label: string | null; artist: string | null }[]>();
   for (const t of read<RawSongAlbum>("song_albums")) {
     const s = songById.get(t.song_id), a = rawAlbums.get(t.album_id);
     if (!s || !a) continue;
     if (!albumTracks.has(a.id)) albumTracks.set(a.id, []);
     const list = albumTracks.get(a.id)!;
-    if (!list.some((x) => x.song.id === s.id)) list.push({ song: s, track: t.track_number, label: t.track_label, artist: t.artist });
-    if (!s.albums.some((x) => x.id === a.id)) s.albums.push({ id: a.id, slug: idSlug(a.id, a.title), title: a.title, year: a.year, track: t.track_label || (t.track_number != null ? String(t.track_number) : null), image: a.cover_image_url });
+    if (!list.some((x) => x.song.id === s.id)) list.push({ song: s, disc: t.disc_number ?? null, track: t.track_number, label: t.track_label, artist: t.artist });
+    if (!s.albums.some((x) => x.id === a.id)) s.albums.push({ id: a.id, slug: idSlug(a.id, a.title), title: a.title, year: a.year, disc: t.disc_number ?? null, track: t.track_label || (t.track_number != null ? String(t.track_number) : null), image: a.cover_image_url });
   }
   const albums: Album[] = [...albumTracks.keys()].map((id) => {
     const a = rawAlbums.get(id)!;
     const artists = [...new Set(albumTracks.get(id)!.map((t) => t.artist).filter(Boolean))] as string[];
     return { id, slug: idSlug(id, a.title), title: a.title, type: a.album_type, year: a.year, description: a.description, label: a.label, spotify: a.spotify_url, cover: a.cover_image_url, website: a.website, artist: artists.length === 1 ? artists[0] : artists.length ? "Various" : null };
   }).sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.title.localeCompare(b.title));
-  for (const list of albumTracks.values()) list.sort((a, b) => (a.track ?? 1e9) - (b.track ?? 1e9) || a.song.title.localeCompare(b.song.title));
+  for (const list of albumTracks.values()) list.sort((a, b) => (a.disc ?? 1) - (b.disc ?? 1) || (a.track ?? 1e9) - (b.track ?? 1e9) || a.song.title.localeCompare(b.song.title));
 
   // Lyrics cleared for display only (the download asks for nothing else)
   for (const l of read<{ song_id: number; steps: LyricStep[] }>("lyrics")) {
