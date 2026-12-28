@@ -519,7 +519,9 @@ ul.plain li:last-child { border-bottom: 0; }
 
 @container (max-width: 90px) { .scover-staff, .scover-book { display: none; } }
 .art-num { font: 600 20px/1 var(--font-display); color: #fff; background-image: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(0, 0, 0, .25)) !important; font-variant-numeric: lining-nums; }
-.homeedit { margin: 0; text-align: right; font-size: 13px; position: absolute; right: 0; z-index: 1; }
+/* Above .hero (z-index 3), which otherwise covers the link and takes the click. */
+.homeedit { margin: 0; text-align: right; font-size: 13px; position: absolute; right: 0; z-index: 4; pointer-events: none; }
+.homeedit a { display: inline-block; padding: 10px 0; margin: -10px 0; pointer-events: auto; }
 
 /* Headline and search */
 .hero { position: relative; z-index: 3; padding-top: 48px; }
