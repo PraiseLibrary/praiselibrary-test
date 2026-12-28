@@ -174,7 +174,12 @@ export function toCard(s: Song): Card {
 
 export function bookEntries(key: string) {
   return db().songs
-    .flatMap((s) => s.books.filter((e) => e.bookKey === key).map((e) => ({ number: e.number, page: e.page, card: toCard(s) })))
+    .flatMap((s) => s.books.filter((e) => e.bookKey === key).map((e) => {
+      // A Green hymn listed in another book goes by its first line there: "Hymn 338" means nothing in that book.
+      const green = key !== "green" && isGreenHymn(s) ? s.books.find((b) => b.bookKey === "green") : undefined;
+      const card = green ? { ...toCard(s), title: cleanLine(s.firstLine) } : toCard(s);
+      return { number: e.number, page: e.page, card, note: green?.number != null ? `Green ${green.number}` : undefined };
+    }))
     .sort((a, b) => (a.number ?? 1e9) - (b.number ?? 1e9) || a.card.title.localeCompare(b.card.title));
 }
 

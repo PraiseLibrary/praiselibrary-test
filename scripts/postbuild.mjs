@@ -81,7 +81,7 @@ const books = read("books_home").filter((b) => urls.includes(`/books/${b.key}/`)
 const titles = new Map(read("books").map((b) => [b.id, b.title]));
 writeFileSync(join(client, "llms.txt"), `# Praise Library
 
-> Praise Library is a free online library of Christadelphian song resources: ${songs} hymns and worship songs from the Green Hymn Book and the Purple, Orange and Blue Worship Books, with ${resources.toLocaleString("en")} links to recordings, videos, backing tracks, piano-only tracks, sheet music and lyrics, and the Bible passages each song draws on. It links to resources hosted by their owners and does not host audio. Each song page has a built-in player.
+> Praise Library is a free online library of Christadelphian song resources: ${songs} hymns and worship songs from the Green Hymn Book, the Purple, Orange and Blue Worship Books and Praise the Lord, with ${resources.toLocaleString("en")} links to recordings, videos, backing tracks, piano-only tracks, sheet music and lyrics, and the Bible passages each song draws on. It links to resources hosted by their owners and does not host audio. Each song page has a built-in player.
 
 ## Browse
 - [All songs A–Z](${SITE}/songs/)

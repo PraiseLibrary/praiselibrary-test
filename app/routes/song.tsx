@@ -155,7 +155,8 @@ export default function SongPage() {
             </>
           ) : (
             <>
-              <h2 id="sing-h">No recordings yet</h2>
+              <h2 id="sing-h">Available Song Resources</h2>
+              <p>There are currently no resources available for this song.</p>
               <p className="muted">Know one? Email the link to <a href="mailto:contact@praiselibrary.com">contact@praiselibrary.com</a>.</p>
             </>
           )}
