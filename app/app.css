@@ -318,6 +318,21 @@ ul.plain li:last-child { border-bottom: 0; }
 /* Albums, composers */
 .cover.square { width: 176px; height: 176px; border-radius: var(--cut-card); }
 @media (max-width: 560px) { .cover.square { width: 96px; height: 96px; } }
+.albumgrid { list-style: none; margin: 22px 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 34px 22px; }
+.albumgrid .covercard-t { overflow-wrap: anywhere; }
+.facts a.albumlink { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.albumlink-t { text-decoration: underline; }
+.albumlink .muted { font-size: 14px; }
+.browse-switch { display: none; }
+/* Five header links only just fit a small tablet. */
+@media (min-width: 768px) and (max-width: 860px) { .top-in { gap: 14px; } .topnav { gap: 2px; } .topnav a { padding-left: 7px; padding-right: 7px; } }
+@media (max-width: 767px) {
+  .albumgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .facts .fact-albums { grid-column: 1 / -1; }
+  .browse-switch { display: flex; gap: 22px; margin: 6px 0 4px; }
+  .browse-switch a { padding: 9px 0; font-weight: 500; color: var(--ink); text-underline-offset: 8px; text-decoration-thickness: 3px; text-decoration-color: var(--gold); text-decoration-line: none; }
+  .browse-switch a.active { text-decoration-line: underline; }
+}
 .cols { columns: 2 240px; padding-left: 18px; }
 .cols li { padding: 3px 0; break-inside: avoid; }
 

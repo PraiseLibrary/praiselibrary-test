@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, data, useLoaderData } from "react-router";
 import { db, fullName, isGreenHymn, neighbours, relatedByChapter, type Resource } from "../data/db.server";
 import { breadcrumbLd, seo } from "../lib/seo";
-import { chapterOf, cleanLine, refSlug, TYPE_LABEL, trimText } from "../lib/format";
+import { chapterOf, cleanLine, refSlug, smallCover, TYPE_LABEL, trimText } from "../lib/format";
 import { playItem } from "../lib/play";
 import { warm } from "../lib/warmup";
 import { SITE_URL } from "../site";
@@ -125,8 +125,16 @@ export default function SongPage() {
           {(s.composers.length > 0 || s.composerLinks.length > 0) && <Fact name="Composer"><Composers s={s} /></Fact>}
           {s.lyricists.length > 0 && <Fact name="Words">{s.lyricists.join(", ")}</Fact>}
           {s.albums.length > 0 && (
-            <Fact name={s.albums.length > 1 ? "Albums" : "Album"}>
-              {s.albums.map((a) => <span key={a.id} className="block"><Link to={`/albums/${a.slug}/`}>{a.title}</Link>{a.year ? <span className="muted"> {a.year}</span> : null}</span>)}
+            <Fact name={s.albums.length > 1 ? "Albums" : "Album"} className="fact-albums">
+              {s.albums.map((a) => (
+                <Link key={a.id} to={`/albums/${a.slug}/`} className="albumlink">
+                  <Art src={smallCover(a.image)} size={56} />
+                  <span>
+                    <span className="albumlink-t">{a.title}</span>
+                    <span className="muted block">{[a.track ? `${a.track.includes(",") ? "Tracks" : "Track"} ${a.track.replace(/#/g, "")}` : null, a.year].filter(Boolean).join(" · ")}</span>
+                  </span>
+                </Link>
+              ))}
             </Fact>
           )}
           {s.year && <Fact name="Written">{s.year}</Fact>}
@@ -151,7 +159,7 @@ export default function SongPage() {
           {s.resources.length > 0 ? (
             <>
               <h2 id="sing-h">Available Song Resources</h2>
-              <SingPanel key={s.id} resources={s.resources} songId={s.id} title={s.title} color={s.color} image={s.image} base={base} onPlay={play} />
+              <SingPanel key={s.id} albums={s.albums} resources={s.resources} songId={s.id} title={s.title} color={s.color} image={s.image} base={base} onPlay={play} />
             </>
           ) : (
             <>
@@ -188,8 +196,8 @@ export default function SongPage() {
   );
 }
 
-function Fact({ name, children }: { name: string; children: React.ReactNode }) {
-  return <div><dt>{name}</dt><dd>{children}</dd></div>;
+function Fact({ name, className, children }: { name: string; className?: string; children: React.ReactNode }) {
+  return <div className={className}><dt>{name}</dt><dd>{children}</dd></div>;
 }
 
 /** Composer names, linked to their pages where the library knows them. */

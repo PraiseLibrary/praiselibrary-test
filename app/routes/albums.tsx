@@ -2,6 +2,8 @@ import { Link, useLoaderData } from "react-router";
 import { db } from "../data/db.server";
 import { seo } from "../lib/seo";
 import { Art } from "../components/SongRow";
+import { BrowseSwitch } from "../components/BrowseSwitch";
+import { smallCover } from "../lib/format";
 
 export function loader() {
   const { albums, albumTracks } = db();
@@ -21,14 +23,16 @@ export default function Albums() {
   return (
     <>
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <span aria-current="page">Albums</span></nav>
+      <BrowseSwitch />
       <h1>Albums</h1>
-      <ul className="songlist">
+      <p className="muted">Newest first. Open an album to see its songs in the library and where to listen.</p>
+      <ul className="albumgrid">
         {albums.map((a) => (
-          <li key={a.slug} className="songrow">
-            <Art src={a.cover} color={null} size={56} />
-            <Link to={`/albums/${a.slug}/`} className="songrow-text">
-              <span className="songrow-title">{a.title}</span>
-              <span className="songrow-sub">{[a.artist, a.year, `${a.count} song${a.count > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}</span>
+          <li key={a.slug}>
+            <Link to={`/albums/${a.slug}/`} className="covercard">
+              <Art src={smallCover(a.cover)} size={200} />
+              <span className="covercard-t">{a.title}</span>
+              <span className="covercard-s">{[a.artist, a.year, `${a.count} song${a.count > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}</span>
             </Link>
           </li>
         ))}

@@ -2,7 +2,8 @@
 // and the links for the chosen kind underneath (Josh, 26 Dec 2026). Every link is in the page from the start,
 // hidden until its kind is chosen, so search engines and saved pages keep them all.
 import { useRef, useState } from "react";
-import type { Resource } from "../data/types";
+import { Link } from "react-router";
+import type { AlbumLink, Resource } from "../data/types";
 import type { PItem } from "../lib/playlists";
 import { trackClick } from "../lib/play";
 import { AddToPlaylist } from "./AddToPlaylist";
@@ -26,8 +27,8 @@ export function kindsOf(resources: Resource[]) {
   return KINDS.map((k, i) => ({ ...k, items: resources.filter((r) => k.types.includes(r.type) || (i === 0 && !known.has(r.type))) })).filter((k) => k.items.length);
 }
 
-export function SingPanel({ resources, songId, title, color, image, base, onPlay }: {
-  resources: Resource[]; songId: number; title: string; color: string | null; image: string | null; base: PItem; onPlay: (r: Resource) => void;
+export function SingPanel({ resources, albums, songId, title, color, image, base, onPlay }: {
+  resources: Resource[]; albums: AlbumLink[]; songId: number; title: string; color: string | null; image: string | null; base: PItem; onPlay: (r: Resource) => void;
 }) {
   const kinds = kindsOf(resources);
   const [on, setOn] = useState(0);
@@ -63,12 +64,13 @@ export function SingPanel({ resources, songId, title, color, image, base, onPlay
             const ownSite = r.from?.site === r.source;
             const sub = [same || ownSite ? null : r.source, r.type, r.artist].filter(Boolean).join(" · ");
             const opened = () => trackClick(songId, r.id);
+            const album = albums.find((a) => a.title === r.album);
             return (
               <li key={r.id} className={`resrow${r.from ? " has-from" : ""}`}>
                 <Art src={r.image} color={color} size={48} />
                 <span className="restext">
                   <a className="restitle" href={r.link} target="_blank" rel="noopener" onClick={opened}>{same ? r.source : r.title}<span className="vh"> ({same ? r.type : `on ${r.source}`}, opens in a new tab)</span></a>
-                  <span className="muted small">{sub}{r.album && <span className="hide-xs"> · album “{r.album}”</span>}{r.blocked && " · plays on its own site"}</span>
+                  <span className="muted small">{sub}{r.album && <span className="hide-xs"> · album {album ? <Link to={`/albums/${album.slug}/`}>“{r.album}”</Link> : `“${r.album}”`}</span>}{r.blocked && " · plays on its own site"}</span>
                 </span>
                 {r.from && (
                   <span className="resfrom small">From <a href={r.from.url} target="_blank" rel="noopener">{same && ownSite ? r.from.title : `${r.from.site}: ${r.from.title}`}<span className="vh"> (opens in a new tab)</span></a></span>

@@ -6,6 +6,7 @@ import { CANON, TYPE_LABEL, bibleBookOf, chapterOf, chapterOrder } from "../lib/
 import { applyFilters, readFilters, writeFilters, type FilterState, type Row } from "../lib/filters";
 import { useHydrated } from "../lib/hydrated";
 import { SongRow } from "../components/SongRow";
+import { BrowseSwitch } from "../components/BrowseSwitch";
 import { FilterPanel, type Opt } from "../components/Filters";
 
 export function loader() {
@@ -75,6 +76,7 @@ export default function Songs() {
   return (
     <>
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <span aria-current="page">All songs</span></nav>
+      <BrowseSwitch />
       <h1>All songs</h1>
       <input className="input wide" type="search" placeholder="Filter by title, first line or composer" value={f.q} onChange={(e) => set({ ...f, q: e.target.value })} aria-label="Filter songs by text" />
       <FilterPanel {...props} />

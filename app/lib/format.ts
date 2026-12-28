@@ -49,3 +49,6 @@ export function chapterOrder(ch: string): [number, number] {
   const i = CANON.indexOf(bibleBookOf(ch));
   return [i < 0 ? 999 : i, Number((ch.match(/(\d+)$/) || [])[1] || 0)];
 }
+
+/** The 300 px copy of a Spotify album cover (as the database's cm_img_small), so rows of covers load quickly. */
+export const smallCover = (url: string | null) => url?.replace("ab67616d0000b273", "ab67616d00001e02") ?? null;

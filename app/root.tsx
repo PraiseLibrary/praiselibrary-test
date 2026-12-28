@@ -140,6 +140,7 @@ export default function App() {
           <nav className="topnav" aria-label="Main">
             <NavLink to="/songs/">Songs</NavLink>
             <NavLink to="/bible/">By Bible</NavLink>
+            <NavLink to="/albums/">Albums</NavLink>
             <NavLink to="/playlists/">Playlists</NavLink>
             <NavLink to="/about/">About</NavLink>
           </nav>
@@ -162,11 +163,13 @@ export default function App() {
 
 /** Phone tab bar (as on the Bubble site): always in reach of a thumb. Hidden on wider screens. */
 function TabBar() {
+  // Albums sit under Songs on phones (see BrowseSwitch).
+  const inAlbums = useLocation().pathname.startsWith("/albums");
   const tabs: [string, string, IconName][] = [["/", "Home", "home"], ["/songs/", "Songs", "songs"], ["/bible/", "By Bible", "bible"], ["/playlists/", "Playlists", "playlists"], ["/about/", "About", "about"]];
   return (
     <nav className="tabbar" aria-label="Sections">
       {tabs.map(([to, label, icon]) => (
-        <NavLink key={to} to={to} end={to === "/"} className="tab">
+        <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `tab${isActive || (inAlbums && to === "/songs/") ? " active" : ""}`}>
           <Icon name={icon} size={24} />
           <span>{label}</span>
         </NavLink>
