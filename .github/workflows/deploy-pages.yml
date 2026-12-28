@@ -1,12 +1,18 @@
-name: Build and deploy songs.praiselibrary.com
+name: Build and deploy
 
 # Fetches the song data from Supabase, pre-renders every page and publishes to GitHub Pages.
 # Runs on every push, daily (so new songs appear), and from the "Run workflow" button.
+#
+# The same file is used in two repositories, so changes can move between them as they are:
+#   praiselibrary-test  the test copy, where changes go first
+#   praiselibrary-web   the site itself
+# "Choose the address" below decides what each one builds.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "11 20 * * *" # daily, about 6:41 am Adelaide time (after the old song site's build)
+    - cron: "11 20 * * *" # the site: daily, about 6:41 am Adelaide time (after the old song site's build)
+    - cron: "51 20 * * *" # the test copy: 40 minutes later, so the two don't load the database together
   workflow_dispatch:
 
 permissions:
@@ -32,12 +38,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   build:
+    # Each repository answers only its own daily time.
+    if: >-
+      github.event_name != 'schedule' ||
+      github.event.schedule == (endsWith(github.repository, '/praiselibrary-test') && '51 20 * * *' || '11 20 * * *')
     runs-on: ubuntu-latest
     env:
-      # The live song site. The domain itself is set in Settings → Pages.
-      BASE_PATH: /
       SITE_URL: https://songs.praiselibrary.com
     steps:
+      - name: Choose the address
+        # praiselibrary-web is the live site (its domain is set in Settings → Pages). Anywhere else is a hidden copy
+        # under the repository's own name: no search engines, no Google Analytics, no play counts.
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [ "$repo" = "praiselibrary-web" ]; then
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            {
+              echo "BASE_PATH=/$repo/"
+              echo "PREVIEW_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/$repo" # link-preview picture
+              echo "NOINDEX=1"
+            } >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:

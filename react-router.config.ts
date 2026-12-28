@@ -6,7 +6,7 @@ import type { Config } from "@react-router/dev/config";
 // browser, which keeps the player playing.
 export default {
   ssr: false,
-  // BASE_PATH is "/praiselibrary-web/" on the GitHub Pages preview; "/" on a real domain.
+  // BASE_PATH is "/praiselibrary-test/" on the test copy (the repository's name); "/" on a real domain.
   basename: process.env.BASE_PATH || "/",
   async prerender() {
     const { allPaths } = await import("./app/data/db.server");

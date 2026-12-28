@@ -4,7 +4,7 @@ import { bookEntries, db, isGreenHymn, listedBooks, toCard } from "../data/db.se
 import { cleanLine } from "../lib/format";
 import { TOPICS, topicLink } from "../lib/topics";
 import { homeText } from "../lib/homeText.server";
-import { NOINDEX } from "../site";
+import { NOINDEX, REPO } from "../site";
 import { HomePage, type HomeData } from "../components/HomePage";
 import { seo } from "../lib/seo";
 import { SITE_URL } from "../site";
@@ -73,7 +73,7 @@ export function loader() {
 }
 
 const faq = (count: number, resources: number): [string, string][] => [
-  ["What is Praise Library?", `Praise Library is a free online library of Christadelphian song resources. It lists ${count} songs from the Green Hymn Book and the Purple, Orange and Blue Worship Books, with ${resources.toLocaleString("en")} links to recordings, videos, backing tracks, piano-only tracks, sheet music and lyrics.`],
+  ["What is Praise Library?", `Praise Library is a free online library of Christadelphian song resources. It lists ${count} songs from the Green Hymn Book, the Purple, Orange and Blue Worship Books and Praise the Lord, with ${resources.toLocaleString("en")} links to recordings, videos, backing tracks, piano-only tracks, sheet music and lyrics.`],
   ["Where can I find backing tracks for the Christadelphian Hymn Book?", "Each hymn page lists the backing tracks, piano accompaniments and recordings available for that hymn, with links to where they are hosted. Search by hymn number (for example Green 141) or open the Green Hymn Book."],
   ["Is Praise Library free?", "Yes. Anyone can use it without an account. The site links to resources hosted by their owners on YouTube, Vimeo, Spotify, Bandcamp, Google Drive and other sites; it does not host audio itself."],
   ["Can I find songs by Bible passage?", "Yes. Every song lists the Bible chapters it draws on, and you can browse songs by Bible chapter, which helps when choosing songs to match a reading or exhortation."],
@@ -84,12 +84,12 @@ export function meta({ loaderData }: { loaderData?: ReturnType<typeof loader> })
   const n = loaderData?.count ?? 0;
   return seo({
     title: "Praise Library – Christadelphian hymns, worship songs and resources",
-    description: `Free library of ${n} Christadelphian hymns and worship songs (Green Hymn Book, Purple, Orange and Blue Worship Books) with recordings, backing tracks, sheet music, lyrics and Bible references.`,
+    description: `Free library of ${n} Christadelphian hymns and worship songs (Green Hymn Book, Worship Books, Praise the Lord) with recordings, backing tracks, sheet music, lyrics and Bible references.`,
     path: "/",
   });
 }
 
-const EDIT_TEXT = "https://github.com/PraiseLibrary/praiselibrary-web/edit/main/content/home.txt";
+const EDIT_TEXT = `https://github.com/${REPO}/edit/main/content/home.txt`;
 
 export default function Home() {
   const data = useLoaderData<typeof loader>();

@@ -48,7 +48,7 @@ export function meta({ loaderData }: { loaderData?: ReturnType<typeof loader> })
   const n = loaderData?.rows.length ?? 0;
   return seo({
     title: "All Christadelphian songs A–Z | Praise Library",
-    description: `An A–Z list of all ${n} songs and hymns in Praise Library, from the Green Hymn Book and the Purple, Orange and Blue Worship Books. Filter by book, theme, Bible book and chapter, or resource type.`,
+    description: `An A–Z list of all ${n} songs and hymns in Praise Library, from the Green Hymn Book, the Worship Books and Praise the Lord. Filter by book, theme, Bible book and chapter, or resource type.`,
     path: "/songs/",
   });
 }

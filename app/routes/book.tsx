@@ -106,7 +106,7 @@ export default function BookPage() {
         </section>
       )}
       <ul className="songlist">
-        {entries.map((e) => <SongRow key={`${e.card.id}-${e.number}`} s={e.card} number={e.number} />)}
+        {entries.map((e) => <SongRow key={`${e.card.id}-${e.number}`} s={e.card} number={e.number} note={e.note} />)}
       </ul>
     </>
   );
