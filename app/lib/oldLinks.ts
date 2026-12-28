@@ -4,6 +4,7 @@
 //   ?view=browse&books=Green&themes=…&types=…&ref=Psalm 23&composer=…&sort=new        All songs, filtered
 //   ?view=bible&book=Psalm           By Bible                         ?view=library        playlists
 //   ?view=playing, ?view=home        Home (?search=1 opens the search box, as it does here)
+//   /version-test/…                  Bubble's preview addresses, which work the same way
 // Those links are in emails, chats and search engines, so each one opens the matching page here.
 import { CANON, refSlug } from "./format";
 import { writeFilters, type FilterState } from "./filters";
@@ -14,20 +15,22 @@ export type OldIds = { albums: Record<string, string>; composers: Record<string,
 export type OldMaps = { songs: () => Promise<Record<string, string>>; ids: () => Promise<OldIds> };
 
 const VIEWS = new Set(["home", "browse", "detail", "bible", "library", "playing", "now", "book", "album"]);
-const clean = (pathname: string) => pathname.toLowerCase().replace(/\/+$/, "") || "/";
+const BUBBLE_PREVIEW = /^\/version-test(?=\/|$)/i;
+const clean = (pathname: string) => pathname.toLowerCase().replace(BUBBLE_PREVIEW, "").replace(/\/+$/, "") || "/";
 const viewOf = (p: URLSearchParams) => p.get("view") || (/^\d+$/.test(p.get("song") || "") ? "detail" : "");
 
 /** Is this an address only the old site used? (All songs here has its own ?view=grid, which is not one.) */
 export function isOldLink(pathname: string, search: string): boolean {
   const path = clean(pathname);
-  if (path in OLD_PAGES) return true;
+  if (BUBBLE_PREVIEW.test(pathname) || path in OLD_PAGES) return true;
   return (path === "/" || path === "/songs") && VIEWS.has(viewOf(new URLSearchParams(search)));
 }
 
 /** Where an old link goes now. Anything that can't be matched opens the nearest list rather than an error. */
 export async function oldLinkTarget(pathname: string, search: string, maps: OldMaps): Promise<string> {
   const p = new URLSearchParams(search), view = viewOf(p), coll = (p.get("coll") || "").trim();
-  if (!VIEWS.has(view)) return OLD_PAGES[clean(pathname)] ?? "/";
+  const path = clean(pathname);
+  if (!VIEWS.has(view)) return OLD_PAGES[path] ?? (path === "/about" ? "/about/" : "/");
   switch (view) {
     case "detail": {
       const slug = (await maps.songs().catch(() => ({}) as Record<string, string>))[p.get("song") || ""];
