@@ -47,14 +47,19 @@ jobs:
       SITE_URL: https://songs.praiselibrary.com
     steps:
       - name: Choose the address
-        # A hidden copy under the repository's own name: no search engines, no Google Analytics, no play counts.
+        # praiselibrary-web is the live site (its domain is set in Settings → Pages). Anywhere else is a hidden copy
+        # under the repository's own name: no search engines, no Google Analytics, no play counts.
         run: |
           repo="${GITHUB_REPOSITORY#*/}"
-          {
-            echo "BASE_PATH=/$repo/"
-            echo "PREVIEW_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/$repo" # link-preview picture
-            echo "NOINDEX=1"
-          } >> "$GITHUB_ENV"
+          if [ "$repo" = "praiselibrary-web" ]; then
+            echo "BASE_PATH=/" >> "$GITHUB_ENV"
+          else
+            {
+              echo "BASE_PATH=/$repo/"
+              echo "PREVIEW_URL=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/$repo" # link-preview picture
+              echo "NOINDEX=1"
+            } >> "$GITHUB_ENV"
+          fi
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:

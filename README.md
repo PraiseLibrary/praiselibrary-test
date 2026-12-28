@@ -5,7 +5,7 @@ The plan and the reasons for each choice are in the project doc `claude/architec
 
 **Status: migration step 2, the song site.** Every song, book and Bible-chapter page, at the same addresses as
 the old song site (`songs.praiselibrary.com`), with the floating player, live search and the full song page.
-The preview runs on GitHub Pages and is marked `noindex` until cutover.
+It is live at `songs.praiselibrary.com` on GitHub Pages, so every push to `main` goes straight to visitors.
 
 ## Stack
 - React 19 with React Router 8 in framework mode, pre-rendered to static HTML files (`ssr: false` plus `prerender`).
@@ -35,7 +35,7 @@ The same code lives in two repositories:
 | Repository | Address | For |
 |---|---|---|
 | `praiselibrary-test` | https://praiselibrary.github.io/praiselibrary-test/ | Trying changes. Always `noindex`, no analytics, no play counts |
-| `praiselibrary-web` | https://praiselibrary.github.io/praiselibrary-web/ until it moves to `songs.praiselibrary.com` | The site |
+| `praiselibrary-web` | https://songs.praiselibrary.com | The live site |
 
 1. Bring the test copy up to date with the site first, in case something changed there: merge `praiselibrary-web`'s `main`.
 2. Push the change to `praiselibrary-test` and check it there.
