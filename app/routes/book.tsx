@@ -59,7 +59,7 @@ export default function BookPage() {
             {entries.length} songs{b.publisher ? ` · ${b.publisher}` : ""}{b.year ? ` · ${b.year}` : ""}
             {b.website && (<> · <a href={b.website.startsWith("http") ? b.website : `https://${b.website}`} rel="noopener">{b.website.replace(/^https?:\/\//, "")}</a></>)}
           </p>
-          {b.description && <p>{b.description}</p>}
+          {b.description && <p style={{ whiteSpace: "pre-line" }}>{b.description}</p>}
           {b.buy && (
             <div className="buybook">
               {b.buy.note && <p>{b.buy.note}</p>}
