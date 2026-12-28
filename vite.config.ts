@@ -7,6 +7,7 @@ export default defineConfig({
     __SITE_URL__: JSON.stringify((process.env.SITE_URL || "https://songs.praiselibrary.com").replace(/\/$/, "")),
     __ASSET_URL__: JSON.stringify((process.env.PREVIEW_URL || process.env.SITE_URL || "https://songs.praiselibrary.com").replace(/\/$/, "")),
     __NOINDEX__: JSON.stringify(process.env.NOINDEX === "1"),
+    __REPO__: JSON.stringify(process.env.GITHUB_REPOSITORY || "PraiseLibrary/praiselibrary-test"),
   },
   plugins: [reactRouter()],
 });

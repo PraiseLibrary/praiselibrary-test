@@ -4,7 +4,7 @@ import { bookEntries, db, isGreenHymn, listedBooks, toCard } from "../data/db.se
 import { cleanLine } from "../lib/format";
 import { TOPICS, topicLink } from "../lib/topics";
 import { homeText } from "../lib/homeText.server";
-import { NOINDEX } from "../site";
+import { NOINDEX, REPO } from "../site";
 import { HomePage, type HomeData } from "../components/HomePage";
 import { seo } from "../lib/seo";
 import { SITE_URL } from "../site";
@@ -89,7 +89,7 @@ export function meta({ loaderData }: { loaderData?: ReturnType<typeof loader> })
   });
 }
 
-const EDIT_TEXT = "https://github.com/PraiseLibrary/praiselibrary-web/edit/main/content/home.txt";
+const EDIT_TEXT = `https://github.com/${REPO}/edit/main/content/home.txt`;
 
 export default function Home() {
   const data = useLoaderData<typeof loader>();

@@ -25,9 +25,25 @@ npm ci
 npm run data            # download song data from Supabase (or: npm run data:fixture for the offline sample)
 npm run dev             # local development
 npm run build           # pre-render every page into build/client, plus sitemap.xml, robots.txt and llms.txt
-# GitHub Pages preview: BASE_PATH=/praiselibrary-web/ NOINDEX=1 npm run build
+# As the test copy: BASE_PATH=/praiselibrary-test/ NOINDEX=1 npm run build
 ```
 Pushing to `main` deploys to GitHub Pages (`.github/workflows/deploy-pages.yml`).
+
+## Test copy, then the site
+The same code lives in two repositories:
+
+| Repository | Address | For |
+|---|---|---|
+| `praiselibrary-test` | https://praiselibrary.github.io/praiselibrary-test/ | Trying changes. Always `noindex`, no analytics, no play counts |
+| `praiselibrary-web` | https://praiselibrary.github.io/praiselibrary-web/ until it moves to `songs.praiselibrary.com` | The site |
+
+1. Bring the test copy up to date with the site first, in case something changed there: merge `praiselibrary-web`'s `main`.
+2. Push the change to `praiselibrary-test` and check it there.
+3. When Josh says "publish", push the same commits to `main` of `praiselibrary-web`.
+
+Nothing needs editing on the way across: the workflow chooses the address from the repository's name.
+Both read the same Supabase database, so a change to songs, links or database functions reaches both at once;
+only the code is tested separately. "Edit Home text" on the test copy edits the test copy's `content/home.txt`.
 
 ## Faster starts
 Play buttons carry `data-warm="<address>"`; `app/lib/warmup.ts` connects to that host on hover, touch or focus.
