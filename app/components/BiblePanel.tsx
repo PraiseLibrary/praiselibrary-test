@@ -3,7 +3,7 @@ import { SUPABASE_URL } from "../config";
 import { Icon } from "./Icons";
 
 // Bible text for a song's references, from the cm-bible Edge Function (same as the Bubble site).
-// One tab per reference. KJV is the default; the version picker is remembered in this browser.
+// One tab per reference; a single reference shows as the same pill, not tappable. KJV is the default; the version picker is remembered in this browser.
 // The first few verses show, with a large first letter when the passage starts at verse 1.
 // The copyrighted versions follow the function's display limits (it returns a link instead of text when a
 // passage is too long, and serves one-chapter books one half at a time).
@@ -50,7 +50,9 @@ export function BiblePanel({ refs }: { refs: string[] }) {
           <Icon name="down" size={18} width={2} />
         </span>
       </div>
-      {refs.length > 1 && (
+      {refs.length === 1 ? (
+        <div className="reftabs"><span className="reftab on">{ref}</span></div>
+      ) : (
         <div className="reftabs" role="tablist" aria-label="Bible passages">
           {refs.map((r, i) => (
             <button key={r} type="button" role="tab" aria-selected={i === tab} className={`reftab ${i === tab ? "on" : ""}`} onClick={() => setTab(i)}>{r}</button>
@@ -58,13 +60,13 @@ export function BiblePanel({ refs }: { refs: string[] }) {
         </div>
       )}
       <div {...(refs.length > 1 ? { role: "tabpanel", "aria-label": ref } : {})}>
-        {near ? <Passage key={`${ref}|${version}`} reference={ref} version={version} /> : <p className="muted small">{ref}</p>}
+        {near && <Passage key={`${ref}|${version}`} reference={ref} version={version} single={refs.length === 1} />}
       </div>
     </section>
   );
 }
 
-function Passage({ reference, version }: { reference: string; version: V }) {
+function Passage({ reference, version, single }: { reference: string; version: V; single: boolean }) {
   const [data, setData] = useState<Res | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -100,7 +102,8 @@ function Passage({ reference, version }: { reference: string; version: V }) {
               <span key={`${v.c ?? ""}-${v.n}`}>{!(i === 0 && v.n === 1) && <sup>{v.c ? `${v.c}:` : ""}{v.n}</sup>} {v.t} </span>
             ))}
           </p>
-          <p className="muted small">{data.ref}</p>
+          {/* A single reference is already named in the pill above, unless this is one half of a book. */}
+          {(!single || data.otherRef) && <p className="muted small">{data.ref}</p>}
           {verses.length > PREVIEW && (
             <button type="button" className="linkbtn" onClick={() => setOpen(!open)}>
               {open ? "Show less" : `Show all ${verses.length} verses`}

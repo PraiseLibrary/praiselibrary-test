@@ -446,6 +446,7 @@ ul.plain li:last-child { border-bottom: 0; }
 .reftabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
 .reftab { border: 2px solid var(--line); background: transparent; color: var(--ink); border-radius: var(--cut-pill); padding: 6px 16px; font: 600 15px var(--font-body); cursor: pointer; min-height: 44px; }
 .reftab.on { border-color: var(--ink); }
+span.reftab { display: inline-flex; align-items: center; cursor: default; }
 
 /* Readings */
 .reading-btn { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--link); cursor: pointer; text-align: left; min-height: 36px; }
