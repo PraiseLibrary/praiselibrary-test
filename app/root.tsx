@@ -19,12 +19,13 @@ import { initEmbedGuard } from "./player/embedguard";
 import { visitorId } from "./lib/play";
 import { useHydrated } from "./lib/hydrated";
 import { useRenamedRedirect } from "./lib/renamed";
+import { useOldLinks } from "./lib/useOldLinks";
 import { Logo } from "./components/Logo";
 import { Icon, type IconName } from "./components/Icons";
 import { SearchPopup } from "./components/SearchPopup";
 import { InstallBanner } from "./components/InstallBanner";
+import { ContactCard } from "./components/ContactCard";
 import { promptInstall, useInstall } from "./lib/install";
-import { CONTACT } from "./config";
 import "./app.css";
 import { usePageViews } from "./lib/analytics";
 
@@ -71,6 +72,7 @@ export function shouldRevalidate({ currentUrl, nextUrl }: { currentUrl: URL; nex
 }
 
 export default function App() {
+  useOldLinks(); // links from the old Bubble site
   usePageViews();
   const navigate = useNavigate();
   const location = useLocation();
@@ -188,6 +190,7 @@ function InstallButton() {
 function Footer() {
   return (
     <footer className="foot">
+      <ContactCard />
       <Link to="/" className="brand" aria-label="Praise Library home"><Logo /></Link>
       <p>
         Praise Library is a free, community-run library of Christadelphian song resources. It links to recordings,
@@ -197,9 +200,6 @@ function Footer() {
         <Link to="/songs/">All songs</Link> <Link to="/bible/">By Bible chapter</Link> <Link to="/albums/">Albums</Link>{" "}
         <Link to="/composers/">Composers</Link> <Link to="/playlists/">Playlists</Link> <Link to="/about/">About</Link>{" "}
         <Link to="/privacy/">Privacy</Link>
-      </p>
-      <p>
-        Suggest a song or report a problem: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
       </p>
       <InstallButton />
       <p className="muted small">Bible text quoted on this site is from the King James Version (public domain).</p>

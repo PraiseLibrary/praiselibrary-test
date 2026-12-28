@@ -81,5 +81,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v6
+      - name: Where this copy is served
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [ "$repo" = "praiselibrary-web" ]; then
+            echo "SITE=https://songs.praiselibrary.com" >> "$GITHUB_ENV"
+          else
+            echo "SITE=https://${GITHUB_REPOSITORY_OWNER,,}.github.io/$repo" >> "$GITHUB_ENV"
+          fi
+      - name: Note which pages are live now
+        continue-on-error: true
+        run: node scripts/indexnow.mjs before
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Tell Bing and other search engines which pages changed (IndexNow)
+        # A problem here never affects the site itself.
+        continue-on-error: true
+        run: node scripts/indexnow.mjs after

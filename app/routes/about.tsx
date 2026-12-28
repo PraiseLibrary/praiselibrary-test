@@ -2,7 +2,6 @@ import { Link, useLoaderData } from "react-router";
 import { db } from "../data/db.server";
 import { seo } from "../lib/seo";
 import { SourceIcon } from "../components/SourceIcon";
-import { CONTACT } from "../config";
 
 // Content comes from the Supabase table "Info Entries" (kinds: principle, roadmap, source_site),
 // the same entries the Bubble About page uses, so wording changes need no code.
@@ -85,12 +84,6 @@ export default function About() {
           </ul>
         </section>
       )}
-
-      <section>
-        <h2 className="label">Contact</h2>
-        <p>Suggest a song or a recording, report a problem, or ask about permissions: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
-        <p><Link to="/privacy/">Privacy</Link></p>
-      </section>
     </article>
   );
 }

@@ -8,6 +8,9 @@ export const NOINDEX: boolean = __NOINDEX__;
 // Where this build's own files are served from (the preview's address until the move, then the same as SITE_URL).
 declare const __ASSET_URL__: string;
 export const ASSET_URL: string = __ASSET_URL__;
+// Who serves the site's files, for the Privacy page. Set HOSTING in the publishing workflow when the host changes.
+declare const __HOSTING__: string;
+export const HOSTING: string = __HOSTING__;
 // The GitHub repository this build came from ("owner/name"; GitHub sets it), for "Edit Home text".
 declare const __REPO__: string;
 export const REPO: string = __REPO__;

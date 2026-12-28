@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { useLoaderData, useLocation, useNavigate } from "react-router";
+import { useLoaderData } from "react-router";
 import { bookEntries, db, isGreenHymn, listedBooks, toCard } from "../data/db.server";
 import { cleanLine } from "../lib/format";
 import { TOPICS, topicLink } from "../lib/topics";
@@ -94,25 +93,7 @@ const EDIT_TEXT = `https://github.com/${REPO}/edit/main/content/home.txt`;
 export default function Home() {
   const data = useLoaderData<typeof loader>();
   const { count, resources } = data;
-  const navigate = useNavigate();
-  const location = useLocation();
   const qa = faq(count, resources);
-
-  // Old Bubble addresses (praiselibrary.com/?view=detail&song=123 and friends) land here after cutover.
-  useEffect(() => {
-    const p = new URLSearchParams(location.search);
-    const view = p.get("view");
-    if (!view) return;
-    const go = (to: string) => navigate(to, { replace: true });
-    if (view === "detail" && p.get("song")) {
-      fetch(`${import.meta.env.BASE_URL}song-ids.json`).then((r) => r.json()).then((ids: Record<string, string>) => {
-        const slug = ids[p.get("song")!];
-        go(slug ? `/song/${slug}/` : "/songs/");
-      }).catch(() => go("/songs/"));
-    } else if (view === "book" && p.get("coll")) go(`/books/${p.get("coll")}/`);
-    else if (view === "bible") go("/bible/");
-    else if (view === "browse") go("/songs/");
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <JsonLd

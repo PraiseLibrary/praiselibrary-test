@@ -5,6 +5,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { GTM_ID } from "../config";
+import { isOldLink } from "./oldLinks";
 import { NOINDEX } from "../site";
 
 declare global { interface Window { dataLayer?: Record<string, unknown>[] } }
@@ -47,13 +48,14 @@ function pageInfo(path: string): Record<string, string> {
 /** Call once in the app shell. Fires after each navigation, once the new page's title is set. */
 export function usePageViews() {
   const loc = useLocation();
-  useEffect(() => { load(); }, []);
   // The search pop-up adds ?search=1 to the address; opening or closing it is not a new page.
   const q = new URLSearchParams(loc.search);
   q.delete("search");
   const query = q.toString() ? `?${q}` : "";
   useEffect(() => {
-    if (!analyticsOn()) return;
+    // An old Bubble link is about to move on (useOldLinks), so count only the page it opens.
+    if (!analyticsOn() || isOldLink(loc.pathname, loc.search)) return;
+    load();
     const t = setTimeout(() => {
       track("pl_page_view", {
         page_path: loc.pathname, page_search: query, page_title: document.title,

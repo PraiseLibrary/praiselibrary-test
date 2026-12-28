@@ -55,6 +55,18 @@ Albums and composers: `/albums/<id>-<name>/`, `/composers/<id>-<name>/`. The id 
 the old address finds the new one through `ids.json`.
 Also `/about/`, `/privacy/`, `/playlists/` (browser-only) and `/search/`; the last two are not in the sitemap.
 
+Old Bubble links (`/?view=detail&song=3`, `?view=book&coll=4`, `?view=browse&…`, `/browse`, `/my-library` …) open the matching
+page here: rules in `app/lib/oldLinks.ts`, old page names in `app/lib/oldPages.ts`. The live build also writes the page names as
+`_redirects` for Cloudflare Pages.
+
+## Telling search engines
+After each deploy, `scripts/indexnow.mjs` compares the words on every page with the version that was live before (`page-hashes.json`)
+and sends the addresses that changed to IndexNow (Bing and others; Google uses the sitemap). The test copy only reports the number.
+The key in `public/<key>.txt` is public by design.
+
+When the live site moves to another address or host, change `SITE` and `HOSTING` in the workflow (`HOSTING` is the name shown on the
+Privacy page; it is GitHub Pages unless set).
+
 ## Features and where they live
 - Search: boxes show a quick list as you type; Enter or "See all results" opens every match at `/search/?q=` (`app/routes/search.tsx`).
 - Browse filters (book, theme, Bible book, resource type, playable): `app/routes/songs.tsx`, kept in the address.
@@ -65,6 +77,7 @@ Also `/about/`, `/privacy/`, `/playlists/` (browser-only) and `/search/`; the la
   found on (`"Source Pages"` table in Supabase, through `v_song_resources.source_page_*`).
 - Song for the day and "Discover another song" (`discover.json`, kept for the browser tab): `app/lib/discover.ts`.
 - Lyrics: only songs cleared for display (`cm_lyrics_cleared_songs()`, then `cm_song_lyrics`) are downloaded and shown.
+- Contact card in the footer, with who to ask about each book: `app/components/ContactCard.tsx`.
 - About: Supabase table `Info Entries` (principles, roadmap, sources). Song for the Day: chosen at each daily build.
 
 ## Rules

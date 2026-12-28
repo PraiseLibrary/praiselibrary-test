@@ -8,6 +8,7 @@ import { orderKeys, sourceKey } from "../app/lib/sources.ts";
 import { PLAYLIST_TYPES, playlistPicks } from "../app/lib/playlistPick.ts";
 import { songLinks } from "../app/lib/exportData.ts";
 import { bookKey } from "../app/lib/format.ts";
+import { OLD_PAGES } from "../app/lib/oldPages.ts";
 
 const base = (process.env.BASE_PATH || "/").replace(/^\/|\/$/g, "");
 const SITE = (process.env.SITE_URL || "https://songs.praiselibrary.com").replace(/\/$/, "");
@@ -145,11 +146,30 @@ writeFileSync(join(client, "playlist-export.json"), JSON.stringify(songLinks(rea
 }
 
 // Album and composer addresses are "<id>-<name>". If a name is corrected, old links 404; the 404 page
-// looks the id up here and moves the visitor to the current address.
-const ids = { albums: {}, composers: {} };
+// looks the id up here and moves the visitor to the current address. Old Bubble links use the same list, plus
+// books by number and composers by name (app/lib/oldLinks.ts).
+const ids = { albums: {}, composers: {}, books: {}, composerNames: {} };
 for (const p of pages) {
   const m = p.match(/^\/(albums|composers)\/((\d+)-[^/]*)$/);
   if (m) ids[m[1]][m[3]] = m[2];
 }
+{
+  const home = new Map(read("books_home").map((b) => [b.id, b.key]));
+  for (const b of read("books")) { const key = home.get(b.id) || bookKey(b); if (pages.includes(`/books/${key}`)) ids.books[b.id] = key; }
+  for (const x of read("people")) if (ids.composers[x.id]) ids.composerNames[x.full_name.trim().toLowerCase()] = ids.composers[x.id];
+}
 writeFileSync(join(client, "ids.json"), JSON.stringify(ids));
+
+// Old Bubble pages as permanent redirects, in the form Cloudflare Pages reads. GitHub Pages ignores this file;
+// there, and inside the app, the not-found page moves the visitor on (app/lib/useOldLinks.ts).
+if (!base) writeFileSync(join(client, "_redirects"), Object.entries(OLD_PAGES).filter(([from]) => from !== "/index").map(([from, to]) => `${from} ${to} 301\n`).join(""));
+
+// A fingerprint of the words on each page, so that after a deploy only the pages that changed are sent to
+// search engines (scripts/indexnow.mjs). Header, footer and code are left out: they change everywhere at once.
+{
+  const { createHash } = await import("node:crypto");
+  const words = (html) => (html.match(/<title>.*?<\/title>/s)?.[0] ?? "") + (html.match(/<main\b.*?<\/main>/s)?.[0] ?? html).replace(/<(script|style)\b.*?<\/\1>/gs, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+  const print = (u) => createHash("sha256").update(words(readFileSync(join(client, u, "index.html"), "utf8"))).digest("hex").slice(0, 12);
+  writeFileSync(join(client, "page-hashes.json"), JSON.stringify({ run: process.env.GITHUB_RUN_ID || "", hidden: NOINDEX, pages: Object.fromEntries(urls.map((u) => [u, print(u)])) }));
+}
 console.log(`postbuild: ${urls.length} pages in sitemap (${SITE})${NOINDEX ? ", noindex preview" : ""}`);
