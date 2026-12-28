@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  Link,
+  Links,
+  Meta,
+  NavLink,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  isRouteErrorResponse,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
+import { initPlayer } from "./player/cmplayer";
+import { initWarmup } from "./lib/warmup";
+import { initDock } from "./player/dock";
+import { initEmbedGuard } from "./player/embedguard";
+import { visitorId } from "./lib/play";
+import { useHydrated } from "./lib/hydrated";
+import { useRenamedRedirect } from "./lib/renamed";
+import { Logo } from "./components/Logo";
+import { Icon, type IconName } from "./components/Icons";
+import { SearchPopup } from "./components/SearchPopup";
+import { InstallBanner } from "./components/InstallBanner";
+import { promptInstall, useInstall } from "./lib/install";
+import { CONTACT } from "./config";
+import "./app.css";
+import { usePageViews } from "./lib/analytics";
+
+export function links() {
+  return [
+    { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, sizes: "32x32" },
+    { rel: "icon", href: `${import.meta.env.BASE_URL}brand/favicon.svg`, type: "image/svg+xml" },
+    { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },
+    { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}brand/apple-touch-icon.png` },
+    { rel: "preconnect", href: "https://fonts.googleapis.com" },
+    { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+    {
+      rel: "stylesheet",
+      href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap",
+    },
+  ];
+}
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-AU">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#1f2a54" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Praise Library" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+// Pages are static, so only reload page data when the address itself changes
+// (not when ?search=1 opens or closes the search popup).
+export function shouldRevalidate({ currentUrl, nextUrl }: { currentUrl: URL; nextUrl: URL }) {
+  return currentUrl.pathname !== nextUrl.pathname;
+}
+
+export default function App() {
+  usePageViews();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const hydrated = useHydrated();
+  const searchOpen = hydrated && params.get("search") === "1";
+  // Home and the results page have their own search boxes, so the header button would double up.
+  const hasSearchBox = location.pathname === "/" || /^\/search\/?$/.test(location.pathname);
+
+  // Start the player once. It lives outside React (on document.body), so nothing React renders
+  // can rebuild it. "Open song page" in the player navigates inside the site.
+  useEffect(() => {
+    const P = initPlayer();
+    initDock();
+    initEmbedGuard(visitorId);
+    if (P) P.onOpen = (item: { href?: string } | null) => { if (item?.href) navigate(item.href); };
+  }, [navigate]);
+
+  // Connect to a recording's host as soon as someone reaches for its Play button.
+  useEffect(() => initWarmup(), []);
+
+  // Installable app and offline use (see public/sw.js). Not in development, where it would cache stale code.
+  useEffect(() => {
+    if (!import.meta.env.DEV && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL }).catch(() => {});
+    }
+  }, []);
+
+  // The search popup is part of the address (?search=1), so the phone's Back button closes it.
+  const openSearch = useCallback(() => {
+    const p = new URLSearchParams(location.search);
+    p.set("search", "1");
+    // Marked as opened here, so Close knows a Back step will return to this page rather than leave the site.
+    navigate({ pathname: location.pathname, search: `?${p}` }, { preventScrollReset: true, state: { searchOpenedHere: true } });
+  }, [location, navigate]);
+  const closeSearch = useCallback(() => {
+    if ((location.state as { searchOpenedHere?: boolean } | null)?.searchOpenedHere) navigate(-1);
+    else {
+      const p = new URLSearchParams(location.search);
+      p.delete("search");
+      const rest = p.toString(); // (not p.size: missing before iOS 17)
+      navigate({ pathname: location.pathname, search: rest ? `?${rest}` : "" }, { replace: true, preventScrollReset: true });
+    }
+  }, [location, navigate]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === "/" && !searchOpen && !/input|textarea|select/i.test(t.tagName)) {
+        e.preventDefault();
+        const big = document.querySelector<HTMLInputElement>(".hs-field input");
+        if (big) big.focus(); else openSearch();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openSearch, searchOpen]);
+
+  return (
+    <>
+      <a href="#main" className="skip">Skip to content</a>
+      <header className="top">
+        <div className="top-in">
+          <Link to="/" className="brand" aria-label="Praise Library home">
+            <Logo />
+          </Link>
+          <nav className="topnav" aria-label="Main">
+            <NavLink to="/songs/">Songs</NavLink>
+            <NavLink to="/bible/">By Bible</NavLink>
+            <NavLink to="/playlists/">Playlists</NavLink>
+            <NavLink to="/about/">About</NavLink>
+          </nav>
+          {!hasSearchBox && <button type="button" className="searchbtn" onClick={openSearch} aria-label="Search songs">
+            <Icon name="search" width={2.2} />
+            <span>Search songs</span>
+          </button>}
+        </div>
+      </header>
+      <main id="main" className="page">
+        <Outlet />
+      </main>
+      <Footer />
+      <TabBar />
+      <InstallBanner />
+      {searchOpen && <SearchPopup onClose={closeSearch} />}
+    </>
+  );
+}
+
+/** Phone tab bar (as on the Bubble site): always in reach of a thumb. Hidden on wider screens. */
+function TabBar() {
+  const tabs: [string, string, IconName][] = [["/", "Home", "home"], ["/songs/", "Songs", "songs"], ["/bible/", "By Bible", "bible"], ["/playlists/", "Playlists", "playlists"], ["/about/", "About", "about"]];
+  return (
+    <nav className="tabbar" aria-label="Sections">
+      {tabs.map(([to, label, icon]) => (
+        <NavLink key={to} to={to} end={to === "/"} className="tab">
+          <Icon name={icon} size={24} />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function InstallButton() {
+  const mode = useInstall();
+  if (mode === "prompt") return <button type="button" className="btn ghost install-btn" onClick={() => { promptInstall(); }}>Add Praise Library to your home screen</button>;
+  if (mode === "ios") return <p className="muted small">On iPhone or iPad: tap Share, then “Add to Home Screen” to keep Praise Library on your device. It works with a weak signal.</p>;
+  return null;
+}
+
+function Footer() {
+  return (
+    <footer className="foot">
+      <Link to="/" className="brand" aria-label="Praise Library home"><Logo /></Link>
+      <p>
+        Praise Library is a free, community-run library of Christadelphian song resources. It links to recordings,
+        backing tracks, sheet music and lyrics hosted by their owners; it does not host audio.
+      </p>
+      <p className="foot-links">
+        <Link to="/songs/">All songs</Link> <Link to="/bible/">By Bible chapter</Link> <Link to="/albums/">Albums</Link>{" "}
+        <Link to="/composers/">Composers</Link> <Link to="/playlists/">Playlists</Link> <Link to="/about/">About</Link>{" "}
+        <Link to="/privacy/">Privacy</Link>
+      </p>
+      <p>
+        Suggest a song or report a problem: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+      </p>
+      <InstallButton />
+      <p className="muted small">Bible text quoted on this site is from the King James Version (public domain).</p>
+    </footer>
+  );
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  useRenamedRedirect();
+  const offline = typeof navigator !== "undefined" && !navigator.onLine;
+  if (offline && !notFound) {
+    return (
+      <main className="page">
+        <p className="brand"><Logo /></p>
+        <title>Offline | Praise Library</title>
+        <h1>You're offline</h1>
+        <p className="muted">This page hasn't been saved on this device yet. Pages you've opened before, the book lists and All songs still work without a signal.</p>
+        <p><a className="btn" href={import.meta.env.BASE_URL}>Home</a> <a className="btn ghost" href={`${import.meta.env.BASE_URL}songs/`}>All songs</a></p>
+      </main>
+    );
+  }
+  return (
+    <main className="page">
+      <p className="brand"><Logo /></p>
+      <title>{notFound ? "Page not found | Praise Library" : "Something went wrong | Praise Library"}</title>
+      <meta name="robots" content="noindex" />
+      <h1>{notFound ? "We couldn't find that page" : "Something went wrong"}</h1>
+      <p className="muted">{notFound ? "The link may be old or mistyped." : "Please try again in a moment."}</p>
+      <p>
+        <a className="btn" href={import.meta.env.BASE_URL}>Go to the home page</a>
+      </p>
+    </main>
+  );
+}

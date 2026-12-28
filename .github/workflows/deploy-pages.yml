@@ -1,0 +1,65 @@
+name: Build and deploy the preview site
+
+# Fetches the song data from Supabase, pre-renders every page and publishes to GitHub Pages.
+# Runs on every push, daily (so new songs appear), and from the "Run workflow" button.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "11 20 * * *" # daily, about 6:41 am Adelaide time (after the old song site's build)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # GitHub turns scheduled runs off after 60 days with no changes to the repository, which would stop
+  # new songs appearing. Re-enabling the workflow on each daily run resets that clock.
+  keep-daily-build-on:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Preview address. At cutover these change to "/" and the real domain, and NOINDEX is removed.
+      BASE_PATH: /praiselibrary-web/
+      SITE_URL: https://songs.praiselibrary.com
+      PREVIEW_URL: https://praiselibrary.github.io/praiselibrary-web # link-preview picture; remove at cutover
+      NOINDEX: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch song data from Supabase
+        run: npm run data
+      - name: Build and pre-render every page
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/client
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
