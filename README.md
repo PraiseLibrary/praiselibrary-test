@@ -12,7 +12,7 @@ It is live at `songs.praiselibrary.com` on GitHub Pages, so every push to `main`
 - Supabase stays the database. `npm run data` downloads the public views into `data/cache/` before each build
   (GitHub Actions does this daily); every page is then pre-rendered from that data (`app/data/db.server.ts`).
   Search runs live in the browser through the same Supabase function the Bubble site uses (`cm_search_songs_v3`).
-- Hosted on GitHub Pages for testing; Cloudflare Pages at cutover.
+- Hosted on GitHub Pages (`songs.praiselibrary.com`), and on Cloudflare Pages for `praiselibrary.com` from launch day (see "Publishing to Cloudflare").
 
 ## How the player stays alive
 `app/player/cmplayer.js` is the Bubble player script, almost unchanged. It builds its own element on
@@ -59,13 +59,23 @@ Old Bubble links (`/?view=detail&song=3`, `?view=book&coll=4`, `?view=browse&…
 page here: rules in `app/lib/oldLinks.ts`, old page names in `app/lib/oldPages.ts`. The live build also writes the page names as
 `_redirects` for Cloudflare Pages.
 
+## Publishing to Cloudflare
+Every publish of `praiselibrary-web` also builds the site for `praiselibrary.com` and sends it to the Cloudflare Pages project
+`praise-library` (`scripts/cloudflare.mjs`, which creates the project the first time and checks the result). It needs two repository
+secrets, `CLOUDFLARE_API_TOKEN` (permission: Cloudflare Pages, Edit) and `CLOUDFLARE_ACCOUNT_ID`; without them it is skipped.
+- Before launch that build is only at `praise-library.pages.dev`: hidden from search engines by `_headers`, and nothing is counted there,
+  because visits and plays are counted only at the build's own address (`counting()` in `app/site.ts`).
+- Launch is adding `praiselibrary.com` to the project in Cloudflare. No code changes. Then run the workflow by hand with "announce" ticked
+  to send every page to Bing.
+- The project must not have Cloudflare's Email Address Obfuscation on: it rewrites the contact address inside the pages, which breaks them.
+
 ## Telling search engines
 After each deploy, `scripts/indexnow.mjs` compares the words on every page with the version that was live before (`page-hashes.json`)
 and sends the addresses that changed to IndexNow (Bing and others; Google uses the sitemap). The test copy only reports the number.
 The key in `public/<key>.txt` is public by design.
 
-When the live site moves to another address or host, change `SITE` and `HOSTING` in the workflow (`HOSTING` is the name shown on the
-Privacy page; it is GitHub Pages unless set).
+Nothing is sent for an address that shows another website or forwards elsewhere. `HOSTING` in the workflow is the name shown on the
+Privacy page; it is GitHub Pages unless set.
 
 ## Features and where they live
 - Search: boxes show a quick list as you type; Enter or "See all results" opens every match at `/search/?q=` (`app/routes/search.tsx`).

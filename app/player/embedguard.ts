@@ -3,7 +3,7 @@
 // the player shows a message and a "Watch on YouTube" link, and the site is told once per video.
 // Two different visitors reporting within 7 days makes the resource link-only (Edge Function cm-platform-counts).
 import { rpc } from "../lib/supabase";
-import { NOINDEX } from "../site";
+import { counting } from "../site";
 
 let now: { url: string; songId: number } | null = null;
 /** play.ts calls this whenever something starts playing, so a report knows which song and link it is. */
@@ -51,7 +51,7 @@ export function initEmbedGuard(visitor: () => string) {
     if (P?.mode === "mini") P.el?.querySelector<HTMLButtonElement>("[data-a=restore]")?.click();
     if (id && !reported[id]) {
       reported[id] = 1;
-      if (!NOINDEX) rpc("cm_track_event", { p_event: kind === "gone" ? "embed_gone" : "embed_blocked", p_song_id: now ? String(now.songId) : "", p_resource_id: now?.url || f.src, p_visitor: visitor() }).catch(() => {});
+      if (counting()) rpc("cm_track_event", { p_event: kind === "gone" ? "embed_gone" : "embed_blocked", p_song_id: now ? String(now.songId) : "", p_resource_id: now?.url || f.src, p_visitor: visitor() }).catch(() => {});
     }
   };
   window.addEventListener("message", (e) => {

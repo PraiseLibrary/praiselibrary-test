@@ -1,7 +1,7 @@
 import { setNowPlaying } from "../player/embedguard";
 import { track } from "./analytics";
 // Starts a recording in the floating player and records the play for the listening stats.
-import { NOINDEX } from "../site";
+import { counting } from "../site";
 import { rpc } from "./supabase";
 
 export type PlayItem = { songId: number; slug: string; title: string; composers?: string; label?: string | null; url: string; resourceId?: number };
@@ -20,14 +20,14 @@ export function playItem(p: PlayItem) {
   window.CMPlayer?.load({ url: p.url, title: p.title, sub, href: `/song/${p.slug}/` });
   setNowPlaying(p.url, p.songId);
   track("pl_play", { song_id: p.songId, song_slug: p.slug, resource_id: p.resourceId, source: p.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] });
-  // Count plays only on the real site, not on preview builds.
-  if (!NOINDEX) {
+  // Count plays only at the site's own address, not on test copies.
+  if (counting()) {
     rpc("cm_track_event", { p_event: "play", p_song_id: String(p.songId), p_resource_id: p.resourceId ? String(p.resourceId) : "", p_visitor: visitorId() }).catch(() => {});
   }
 }
 
 /** Records that a visitor opened a resource link (same "click" event the Bubble site sends). */
 export function trackClick(songId: number, resourceId: number) {
-  if (NOINDEX) return;
+  if (!counting()) return;
   rpc("cm_track_event", { p_event: "click", p_song_id: String(songId), p_resource_id: String(resourceId), p_visitor: visitorId() }).catch(() => {});
 }

@@ -1,12 +1,14 @@
 name: Build and deploy
 
-# Fetches the song data from Supabase, pre-renders every page and publishes to GitHub Pages.
+# Fetches the song data from Supabase, pre-renders every page and publishes to GitHub Pages, and to Cloudflare Pages
+# once the site's repository has the two Cloudflare secrets (see scripts/cloudflare.mjs).
 # Runs on every push, daily (so new songs appear), and from the "Run workflow" button.
 #
 # The same file is used in two repositories, so changes can move between them as they are:
 #   praiselibrary-test  the test copy, where changes go first
 #   praiselibrary-web   the site itself
-# "Choose the address" below decides what each one builds.
+# "Choose the address" below decides what each one builds. Only praiselibrary-web publishes to Cloudflare: its second
+# build is for praiselibrary.com, which shows it from launch day. Before that it is at praise-library.pages.dev.
 on:
   push:
     branches: [main]
@@ -14,6 +16,11 @@ on:
     - cron: "11 20 * * *" # the site: daily, about 6:41 am Adelaide time (after the old song site's build)
     - cron: "51 20 * * *" # the test copy: 40 minutes later, so the two don't load the database together
   workflow_dispatch:
+    inputs:
+      announce:
+        description: Launch day only - send every page on praiselibrary.com to Bing and the other IndexNow search engines
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,6 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_URL: https://songs.praiselibrary.com
+    outputs:
+      cloudflare: ${{ steps.cloudflare.outputs.ready }}
     steps:
       - name: Choose the address
         # praiselibrary-web is the live site (its domain is set in Settings → Pages). Anywhere else is a hidden copy
@@ -73,6 +82,32 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/client
+      - name: Is Cloudflare set up?
+        id: cloudflare
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          if [ "${GITHUB_REPOSITORY#*/}" != "praiselibrary-web" ]; then echo "Only the site itself is published to Cloudflare"
+          elif [ "$TOKEN$ACCOUNT" = "truetrue" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          elif [ "$TOKEN$ACCOUNT" = "falsefalse" ]; then echo "Not yet: the Cloudflare secrets haven't been added"
+          else echo "::warning::Only one of the two Cloudflare secrets is there, so nothing was published to Cloudflare"; fi
+      - name: Build again for praiselibrary.com
+        # The same song data, with praiselibrary.com in every page's own address. If this build fails, GitHub Pages is
+        # still updated, and the Cloudflare job below fails because it has nothing to publish.
+        id: second
+        if: steps.cloudflare.outputs.ready == 'yes'
+        continue-on-error: true
+        env:
+          SITE_URL: https://praiselibrary.com
+          HOSTING: Cloudflare
+        run: npm run build
+      - uses: actions/upload-artifact@v7
+        if: steps.second.outcome == 'success'
+        with:
+          name: cloudflare-site
+          path: build/client
+          retention-days: 3
 
   deploy:
     needs: build
@@ -97,5 +132,36 @@ jobs:
         uses: actions/deploy-pages@v5
       - name: Tell Bing and other search engines which pages changed (IndexNow)
         # A problem here never affects the site itself.
+        continue-on-error: true
+        run: node scripts/indexnow.mjs after
+
+  cloudflare:
+    needs: build
+    if: needs.build.outputs.cloudflare == 'yes'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SITE: https://praiselibrary.com
+      ALL: ${{ inputs.announce && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: cloudflare-site
+          path: site
+      - name: Note which pages are live now
+        continue-on-error: true
+        run: node scripts/indexnow.mjs before
+      - name: Publish to Cloudflare Pages and check it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/cloudflare.mjs site
+      - name: Tell Bing and other search engines which pages changed (IndexNow)
+        # Does nothing until praiselibrary.com shows this site.
         continue-on-error: true
         run: node scripts/indexnow.mjs after

@@ -162,7 +162,20 @@ writeFileSync(join(client, "ids.json"), JSON.stringify(ids));
 
 // Old Bubble pages as permanent redirects, in the form Cloudflare Pages reads. GitHub Pages ignores this file;
 // there, and inside the app, the not-found page moves the visitor on (app/lib/useOldLinks.ts).
-if (!base) writeFileSync(join(client, "_redirects"), Object.entries(OLD_PAGES).filter(([from]) => from !== "/index").map(([from, to]) => `${from} ${to} 301\n`).join(""));
+if (!base) writeFileSync(join(client, "_redirects"), Object.entries(OLD_PAGES).filter(([from]) => from !== "/index").map(([from, to]) => `${from} ${to} 301\n${from}/ ${to} 301\n`).join(""));
+
+// Response headers, in the form Cloudflare Pages reads. Its temporary addresses (<project>.pages.dev, and one per
+// publish) must stay out of search results; the site's own address doesn't match these rules. Files in assets/ have a
+// fingerprint in their names, so a browser can keep them for good.
+if (!base) writeFileSync(join(client, "_headers"), `https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`);
 
 // A fingerprint of the words on each page, so that after a deploy only the pages that changed are sent to
 // search engines (scripts/indexnow.mjs). Header, footer and code are left out: they change everywhere at once.

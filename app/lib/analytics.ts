@@ -1,16 +1,16 @@
 // Google Tag Manager plus one "page_view" event per page, with what kind of page it is.
-// Loads only on the real site (never on the preview, which is NOINDEX), and only when GTM_ID is set.
+// Loads only at the site's own address (never on the test copy or a temporary address), and only when GTM_ID is set.
 // In GTM, a GA4 Event tag on the custom event "pl_page_view" can send page_type, song_id, book and bible_book
 // as event parameters, so reports can be split by song, book or Bible book rather than just by address.
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { GTM_ID } from "../config";
 import { isOldLink } from "./oldLinks";
-import { NOINDEX } from "../site";
+import { counting } from "../site";
 
 declare global { interface Window { dataLayer?: Record<string, unknown>[] } }
 
-export const analyticsOn = () => typeof window !== "undefined" && !!GTM_ID && !NOINDEX;
+export const analyticsOn = () => !!GTM_ID && counting();
 
 let loaded = false;
 function load() {
