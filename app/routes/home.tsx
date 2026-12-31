@@ -48,8 +48,9 @@ export function loader() {
       daily.push({ ...toCard(s), image: still || s.image, refs: s.refs.slice(0, 2).join(", ") } as ReturnType<typeof toCard>);
     }
   }
-  // Newest songs, for "Recently added" when the database can't be reached.
-  const newest = [...songs].sort((a, b) => b.id - a.id).slice(0, 12).map(toCard);
+  // Both lists are chosen by the database at each daily build, so Home needs nothing from it when opened.
+  const newest = (db().newSongs.length ? db().newSongs : [...songs].sort((a, b) => b.id - a.id).slice(0, 6)).map(toCard);
+  const popular = db().popularSongs.map(toCard);
   // Wording from content/home.txt (Josh edits it in GitHub), with the live counts filled in.
   const counts = {
     songs: songs.length,
@@ -68,7 +69,7 @@ export function loader() {
     return top && count(top) * 3 >= names.length * 2 ? top : null;
   };
   const albums = db().popularAlbums.map((a) => ({ slug: a.slug, title: a.title, artist: mainArtist(a.id) || (a.year ? String(a.year) : null), cover: a.cover && a.cover.replace("ab67616d0000b273", "ab67616d00001e02") }));
-  return { count: songs.length, resources, books, topics, daily, newest, albums, text: homeText(counts) };
+  return { count: songs.length, resources, books, topics, daily, newest, popular, albums, text: homeText(counts) };
 }
 
 const faq = (count: number, resources: number): [string, string][] => [

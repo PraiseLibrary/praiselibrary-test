@@ -4,7 +4,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import type { AlbumLink, Resource } from "../data/types";
-import type { PItem } from "../lib/playlists";
 import { trackClick } from "../lib/play";
 import { AddToPlaylist } from "./AddToPlaylist";
 import { Icon, type IconName } from "./Icons";
@@ -27,8 +26,8 @@ export function kindsOf(resources: Resource[]) {
   return KINDS.map((k, i) => ({ ...k, items: resources.filter((r) => k.types.includes(r.type) || (i === 0 && !known.has(r.type))) })).filter((k) => k.items.length);
 }
 
-export function SingPanel({ resources, albums, songId, title, color, image, base, onPlay }: {
-  resources: Resource[]; albums: AlbumLink[]; songId: number; title: string; color: string | null; image: string | null; base: PItem; onPlay: (r: Resource) => void;
+export function SingPanel({ resources, albums, songId, title, color, onPlay }: {
+  resources: Resource[]; albums: AlbumLink[]; songId: number; title: string; color: string | null; onPlay: (r: Resource) => void;
 }) {
   const kinds = kindsOf(resources);
   const [on, setOn] = useState(0);
@@ -82,7 +81,7 @@ export function SingPanel({ resources, albums, songId, title, color, image, base
                     <PlayIcon />
                   </button>
                 )}
-                {r.embed && r.section === "Listen" && <AddToPlaylist compact item={{ ...base, r: r.id, d: `${r.source} · ${r.type}`, t: r.type, u: r.embed, i: r.image || image }} what={`this ${r.source} ${r.type.toLowerCase()}`} />}
+                {r.embed && r.section === "Listen" && <AddToPlaylist compact item={{ song_id: songId, resource_id: r.id }} what={`this ${r.source} ${r.type.toLowerCase()}`} />}
                 <a href={r.link} target="_blank" rel="noopener" className="iconbtn ghost" aria-label={`Open on ${r.source}`} onClick={opened}><Icon name="out" size={18} width={2} /></a>
                 </span>
               </li>

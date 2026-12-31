@@ -132,6 +132,25 @@ writeFileSync(join(client, "song-ids.json"), JSON.stringify(Object.fromEntries(r
 // The recording each song plays in a playlist (see app/lib/playlistPick.ts).
 writeFileSync(join(client, "playlist-picks.json"), JSON.stringify(playlistPicks(read("resources"))));
 
+// Every recording that can play on the site: id → [play address, "source · type", type]. Playlists save only ids and
+// look them up here, so a corrected link reaches lists made earlier (app/lib/playlists.ts).
+{
+  const published = new Set(read("songs").map((x) => x.id));
+  writeFileSync(join(client, "recordings.json"), JSON.stringify(Object.fromEntries(read("resources")
+    .filter((r) => r.section === "Listen" && r.embed_url && !r.embed_blocked && published.has(r.song_id))
+    .map((r) => [r.resource_id, [r.embed_url, `${r.source || "Link"} · ${r.resource_type || "Resource"}`, r.resource_type || "Resource"]]))));
+}
+
+// The Bible Companion reading plan: "MM-DD" → its readings, in order (app/lib/readings.ts).
+{
+  const plan = {};
+  for (const r of read("reading_plan")) {
+    const day = (plan[`${String(r.month).padStart(2, "0")}-${String(r.day).padStart(2, "0")}`] ??= {});
+    if (!day[r.reading_no] || r.label < day[r.reading_no]) day[r.reading_no] = r.label;
+  }
+  writeFileSync(join(client, "readings.json"), JSON.stringify(Object.fromEntries(Object.entries(plan).map(([d, x]) => [d, Object.keys(x).sort().map((n) => x[n])]))));
+}
+
 // Where each song can be heard, for a playlist's columns and for making it on another site (see app/lib/exportData.ts).
 writeFileSync(join(client, "playlist-export.json"), JSON.stringify(songLinks(read("resources"), read("songs"), read("song_albums"), PLAYLIST_TYPES, sourceKey)));
 

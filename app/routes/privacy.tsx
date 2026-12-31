@@ -13,7 +13,7 @@ export default function Privacy() {
     <article className="prose">
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <span aria-current="page">Privacy</span></nav>
       <h1>Privacy</h1>
-      <p className="muted small">Last updated December 2026.</p>
+      <p className="muted small">Last updated January 2027.</p>
       <p>Praise Library is free to use without an account. We collect as little as we can.</p>
 
       <h2>What stays on your device</h2>
@@ -28,14 +28,15 @@ export default function Privacy() {
       <h2>What we record</h2>
       <ul>
         <li>When a recording is played or a resource link is opened, we record the song, the resource, the time and a random number kept in your browser. This shows which songs are used most, so we can help people find them. It doesn't identify you, and we don't record your IP address with it.</li>
-        <li>Searches are sent to our database to find matching songs, and we don't keep a record of them there.{GTM_ID && " The words you search or filter by also appear in the address of the results page and the All songs page, so Google Analytics receives them with the page visit."}</li>
+        <li>To keep the site working well, we record how long a page took to appear and any error it ran into, with the page's address, whether it was a phone or a computer, and the kind of connection. This isn't linked to you or to anything else you do here.</li>
+        <li>Most searches are also sent to our database to find matching songs, and we don't keep a record of them there.{GTM_ID && " The words you search or filter by also appear in the address of the results page and the All songs page, so Google Analytics receives them with the page visit."}</li>
       </ul>
 
       <h2>Other services</h2>
       <ul>
         <li><strong>Recordings and videos</strong> play from their own sites (YouTube, Vimeo, Spotify, Apple Music, Bandcamp, SoundCloud, Google Drive and others). When you press play, that site's player loads and its own privacy policy applies.</li>
         <li><strong>Bible text</strong> comes from Bible text providers through our server. They receive the passage requested, not who you are.</li>
-        <li><strong>Hosting and data:</strong> the site's pages are served by {HOSTING} and the library is stored with Supabase (in Sydney). Fonts load from Google Fonts. Like any website's hosts, these services receive your internet (IP) address when your browser asks them for something.</li>
+        <li><strong>Hosting and data:</strong> the site's pages are served by {HOSTING} and the library is stored with Supabase (in Sydney). Like any website's hosts, these services receive your internet (IP) address when your browser asks them for something.</li>
       </ul>
 
       <h2>Questions</h2>

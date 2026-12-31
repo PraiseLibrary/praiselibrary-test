@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { addItem, createList, storageBlocked, useLists, type PItem } from "../lib/playlists";
+import { addItem, createList, storageBlocked, useLists, type SavedItem } from "../lib/playlists";
 import { useDialogFocus } from "../lib/focus";
 import { Icon } from "./Icons";
 
@@ -8,7 +8,7 @@ export const PLAYLIST_NOTICE =
   "Playlists are saved in this browser only, until accounts arrive. They last at least for this visit, but clearing your browser data, private browsing or another device won't have them.";
 
 /** "+ Playlist" button with a small popup: pick a playlist or make a new one. */
-export function AddToPlaylist({ item, label = "Playlist", compact = false, what }: { item: PItem; label?: string; compact?: boolean; what: string }) {
+export function AddToPlaylist({ item, label = "Playlist", compact = false, what }: { item: SavedItem; label?: string; compact?: boolean; what: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -21,7 +21,7 @@ export function AddToPlaylist({ item, label = "Playlist", compact = false, what 
   );
 }
 
-function AddPopup({ item, what, onClose }: { item: PItem; what: string; onClose: () => void }) {
+function AddPopup({ item, what, onClose }: { item: SavedItem; what: string; onClose: () => void }) {
   const lists = useLists();
   const [name, setName] = useState("");
   const [msg, setMsg] = useState("");

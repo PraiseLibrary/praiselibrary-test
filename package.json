@@ -7,6 +7,8 @@
     "data:fixture": "node scripts/fetch-data.mjs --fixture",
     "dev": "react-router dev",
     "build": "react-router build && node scripts/postbuild.mjs",
+    "check:pages": "node tests/pages.mjs",
+    "check:browser": "node tests/browser.mjs",
     "typecheck": "react-router typegen && tsc --noEmit",
     "preview": "vite preview --outDir build/client"
   },
@@ -30,6 +32,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },

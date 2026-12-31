@@ -11,7 +11,7 @@ export type { Album, Book, BookEntry, Card, InfoEntry, Person, Resource, Song } 
 const DIR = join(process.cwd(), "data", "cache");
 const read = <T,>(name: string): T[] => {
   try { return JSON.parse(readFileSync(join(DIR, `${name}.json`), "utf8")); }
-  catch (e) { if (["lyrics", "featured", "book_links", "popular_albums", "book_popular"].includes(name)) return []; throw e; }
+  catch (e) { if (["lyrics", "featured", "book_links", "popular_albums", "book_popular", "home_lists"].includes(name)) return []; throw e; }
 };
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 /** Address for people and albums: "<id>-<name>". The id keeps old links working if a name is corrected. */
@@ -155,8 +155,13 @@ function load() {
     if (s) bookPopular.set(p.book, [...(bookPopular.get(p.book) || []), s]);
   }
 
+  // Home's two lists of songs, in order.
+  const homeList = (name: string) => read<{ list: string; song_id: number; pos: number }>("home_lists").filter((x) => x.list === name)
+    .sort((a, b) => a.pos - b.pos).map((x) => songById.get(x.song_id)).filter((s): s is Song => !!s);
+  const newSongs = homeList("new"), popularSongs = homeList("popular");
+
   return {
-    featured, bookLinks, popularAlbums, bookPopular,
+    featured, bookLinks, popularAlbums, bookPopular, newSongs, popularSongs,
     books, songs, songById, songBySlug: new Map(songs.map((s) => [s.slug, s])), byChapter, chapters, chapterBySlug,
     persons, personSongs, albums, albumTracks, info,
   };

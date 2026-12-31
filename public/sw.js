@@ -14,7 +14,7 @@ const scope = new URL(self.registration.scope).pathname; // "/" or "/praiselibra
 // Files of the pages to save, listed by postbuild (OFFLINE_PAGES and every book on the Home shelf).
 const PAGE_FILES = "__PAGES__";
 const PRECACHE = PAGE_FILES.map((f) => scope + f)
-  .concat([scope + "404.html", scope + "song-ids.json", scope + "ids.json", scope + "search-index.json", scope + "playlist-picks.json", scope + "playlist-export.json", scope + "discover.json", scope + "manifest.webmanifest"]);
+  .concat([scope + "404.html", scope + "song-ids.json", scope + "ids.json", scope + "search-index.json", scope + "playlist-picks.json", scope + "playlist-export.json", scope + "discover.json", scope + "recordings.json", scope + "readings.json", scope + "manifest.webmanifest"]);
 
 async function precacheAssets() {
   try {

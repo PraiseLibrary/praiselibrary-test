@@ -20,6 +20,7 @@ export const QUERIES = {
   song_albums: "v_song_albums?select=song_id,album_id,track_number,track_label,disc_number,artist",
   featured: "v_featured_passages?select=ord,reference,bible_book,quote,song_count&order=ord",
   book_links: "v_collection_links?select=book_id,title,link_type,source,external_link&target_type=eq.book&approval_status=eq.approved&order=book_id,link_type,title",
+  reading_plan: "Reading%20Plan?select=month,day,reading_no,label&plan=eq.bible_companion&order=id",
   info: "v_info_entries?select=id,kind,sort_order,year_label,title,subtitle,body,url,url_label,status&order=kind,sort_order",
 };
 
@@ -84,6 +85,14 @@ if (process.argv.includes("--fixture")) {
   }
   await writeFile(`${OUT}/book_popular.json`, JSON.stringify(bookPopular));
   console.log(`book_popular: ${bookPopular.length}`);
+  // Home's "Recently added" and "Popular" lists (order only: play counts are private).
+  const homeLists = [];
+  for (const [list, p_sort] of [["new", "new"], ["popular", "pop"]]) {
+    const rows = await rpc("cm_search_songs_v3", { p_sort, p_limit: "6" }, "id");
+    rows.forEach((s, i) => homeLists.push({ list, song_id: s.id, pos: i + 1 }));
+  }
+  await writeFile(`${OUT}/home_lists.json`, JSON.stringify(homeLists));
+  console.log(`home_lists: ${homeLists.length}`);
   // Lyrics: only songs cleared for display (copyright), one call each.
   const cleared = await rpc("cm_lyrics_cleared_songs", {});
   const lyrics = [];

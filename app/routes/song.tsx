@@ -16,7 +16,6 @@ import { ShareButton } from "../components/Live";
 import { rememberSong } from "../lib/recent";
 import { AddToPlaylist } from "../components/AddToPlaylist";
 import { Lyrics } from "../components/Lyrics";
-import type { PItem } from "../lib/playlists";
 import { PLAYLIST_TYPES } from "../lib/playlistPick";
 
 export function loader({ params }: { params: { slug?: string } }) {
@@ -57,8 +56,6 @@ export default function SongPage() {
   const play = (r: Resource) => playItem({ songId: s.id, slug: s.slug, title: s.title, composers, label: s.label, url: r.embed!, resourceId: r.id });
   // The whole song can go on a playlist only if there is a recording a playlist would play.
   const canList = s.resources.some((r) => r.section === "Listen" && r.embed && PLAYLIST_TYPES.includes(r.type));
-  const base: PItem = { s: s.id, g: s.slug, ti: s.title, l: s.label, i: s.image, c: composers };
-  const songItem: PItem = { ...base, pu: s.playUrl };
   useEffect(() => {
     rememberSong({ id: s.id, slug: s.slug, title: s.title, firstLine: s.firstLine, label: s.label, color: s.color, image: s.image, playUrl: s.playUrl, composers });
   }, [s.id]);
@@ -104,7 +101,7 @@ export default function SongPage() {
                 <PlayIcon size={22} /> Play {main.type === "Video" ? "video" : "recording"}
               </button>
             )}
-            {canList && <AddToPlaylist item={songItem} what={`“${s.title}”`} />}
+            {canList && <AddToPlaylist item={{ song_id: s.id, resource_id: null }} what={`“${s.title}”`} />}
             <ShareButton title={s.title} text={`${s.title}${s.label ? ` (${s.label})` : ""} on Praise Library`} />
           </p>
         </div>
@@ -160,7 +157,7 @@ export default function SongPage() {
           {s.resources.length > 0 ? (
             <>
               <h2 id="sing-h">Available Song Resources</h2>
-              <SingPanel key={s.id} albums={s.albums} resources={s.resources} songId={s.id} title={s.title} color={s.color} image={s.image} base={base} onPlay={play} />
+              <SingPanel key={s.id} albums={s.albums} resources={s.resources} songId={s.id} title={s.title} color={s.color} onPlay={play} />
             </>
           ) : (
             <>

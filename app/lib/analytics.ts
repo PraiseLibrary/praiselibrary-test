@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { GTM_ID } from "../config";
 import { isOldLink } from "./oldLinks";
+import { pageKey, pageType } from "./pageType";
 import { counting } from "../site";
 
 declare global { interface Window { dataLayer?: Record<string, unknown>[] } }
@@ -32,17 +33,10 @@ export function track(event: string, params: Record<string, unknown> = {}) {
 }
 
 function pageInfo(path: string): Record<string, string> {
-  const p = path.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "").replace(/\/$/, "") || "/";
-  const m = p.match(/^\/(song|books|bible|albums|composers)\/([^/]+)/);
-  if (m) {
-    const kind = { song: "song", books: "book", bible: "bible_chapter", albums: "album", composers: "composer" }[m[1]]!;
-    const info: Record<string, string> = { page_type: kind, page_key: m[2] };
-    if (kind === "song") info.song_slug = m[2];
-    if (kind === "book") info.book = m[2];
-    return info;
-  }
-  const top: Record<string, string> = { "/": "home", "/songs": "all_songs", "/search": "search", "/bible": "by_bible", "/playlists": "playlists", "/about": "about", "/privacy": "privacy", "/donate": "donate", "/albums": "albums", "/composers": "composers" };
-  return { page_type: top[p] || "other" };
+  const found = pageKey(path);
+  if (!found) return { page_type: pageType(path) };
+  const [kind, key] = found;
+  return { page_type: kind, page_key: key, ...(kind === "song" ? { song_slug: key } : kind === "book" ? { book: key } : {}) };
 }
 
 /** Call once in the app shell. Fires after each navigation, once the new page's title is set. */

@@ -34,7 +34,6 @@ export function loadPicks() {
 
 export function toQueueItem(it: PItem): QItem | null {
   // A recording added by itself plays as chosen; a whole song plays its sung recording, if it has one.
-  // (Not the song's stored default, it.pu: that can be a backing track.)
   const pick = it.r ? undefined : picks[it.s];
   const url = it.u || pick?.[0];
   if (!url || !it.g) return null;

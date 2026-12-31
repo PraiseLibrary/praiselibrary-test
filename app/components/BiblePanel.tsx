@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { reportProblem } from "../lib/health";
 import { SUPABASE_URL } from "../config";
 import { Icon } from "./Icons";
 
@@ -89,8 +90,8 @@ function Passage({ reference, version, single }: { reference: string; version: V
     if (half === 2) q.set("half", "2");
     fetch(`${SUPABASE_URL}/functions/v1/cm-bible?${q}`, { signal: ac.signal })
       .then((r) => r.json())
-      .then((j: Res) => { if (typeof j?.ok !== "boolean" || (!j.ok && BRIEF.has(j.reason || ""))) setFailed(true); else setData(j); })
-      .catch((e) => { if (e.name !== "AbortError") setFailed(true); });
+      .then((j: Res) => { if (typeof j?.ok !== "boolean" || (!j.ok && BRIEF.has(j.reason || ""))) { setFailed(true); reportProblem("request", `cm-bible ${version}: ${j?.reason || "unexpected answer"}`); } else setData(j); })
+      .catch((e) => { if (e.name !== "AbortError") { setFailed(true); reportProblem("request", `cm-bible ${version}: no answer`); } });
     return () => ac.abort();
   }, [reference, version, half, tries]);
 

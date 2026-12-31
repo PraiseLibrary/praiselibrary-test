@@ -2,6 +2,8 @@
 // shows its message inside the normal layout: the header, tab bar, search and player stay put, and
 // the links below move within the app instead of reloading (which would stop the player).
 import { isRouteErrorResponse, Link, Outlet, useLocation } from "react-router";
+import { useEffect } from "react";
+import { reportProblem } from "../lib/health";
 import { useHydrated } from "../lib/hydrated";
 import { useRenamedRedirect } from "../lib/renamed";
 
@@ -15,6 +17,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
   const { pathname } = useLocation();
   useRenamedRedirect();
   const offline = hydrated && !navigator.onLine;
+  useEffect(() => { if (!notFound && navigator.onLine) reportProblem("page", `Page failed: ${error instanceof Error ? error.message : isRouteErrorResponse(error) ? `status ${error.status}` : "unknown"}`); }, [error, notFound]);
   if (offline && !notFound) {
     return (
       <>

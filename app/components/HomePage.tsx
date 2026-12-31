@@ -6,7 +6,6 @@ import { Link, useNavigate } from "react-router";
 import type { Card } from "../data/types";
 import { cleanLine } from "../lib/format";
 import { useSongSearch } from "../lib/useSongSearch";
-import { useHomeRows } from "./Live";
 import { Cover, RowHead, splitLabel } from "./Cover";
 import { DayPlayer, playDay } from "./DayPlayer";
 import { loadPool, useDiscover } from "../lib/discover";
@@ -22,6 +21,7 @@ export type HomeData = {
   topics: { slug: string; name: string; to: string }[];
   daily: (Card & { refs?: string })[];
   newest: Card[];
+  popular: Card[];
   /** Most popular first. */
   albums: { slug: string; title: string; artist: string | null; cover: string | null }[];
   text: Record<string, string>;
@@ -188,11 +188,10 @@ function ListBlock({ title, to, more, songs }: { title: string; to: string; more
 }
 
 function Lists({ d, t }: { d: HomeData; t: T }) {
-  const home = useHomeRows(12);
   return (
     <div className="lists">
-      <ListBlock title={t["Recently added title"] || "Recently added"} to="/songs/?sort=added" more={t["Recently added link"] || undefined} songs={home?.newly.length ? home.newly : d.newest} />
-      <ListBlock title={t["Popular title"] || "Popular"} to="/songs/" more={t["Popular link"] || undefined} songs={home?.popular || []} />
+      <ListBlock title={t["Recently added title"] || "Recently added"} to="/songs/?sort=added" more={t["Recently added link"] || undefined} songs={d.newest} />
+      <ListBlock title={t["Popular title"] || "Popular"} to="/songs/" more={t["Popular link"] || undefined} songs={d.popular} />
     </div>
   );
 }

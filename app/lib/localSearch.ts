@@ -4,7 +4,7 @@
 
 import type { Card } from "../data/types";
 
-type Entry = { i: number; s: string; t: string; f: string; l: string; k: string; a: string; p: string; n: string; r: string; h: string; b: string[]; o?: string };
+export type Entry = { i: number; s: string; t: string; f: string; l: string; k: string; a: string; p: string; n: string; r: string; h: string; b: string[]; o?: string };
 type Book = { key: string; title: string; short: string; ref?: boolean };
 export type Index = { books: Book[]; songs: Entry[] };
 export type Hit = { id: number; title: string; slug: string; first_line: string | null; book_label: string | null; book_color: string | null; image_url: string | null; composers: string | null; match_kind: string | null; total_count?: number };
@@ -29,6 +29,15 @@ function bookNumber(q: string, books: Book[]): { key: string; num: string } | nu
   const b = books.find((x) => [norm(x.short), norm(x.title), norm(x.key)].includes(word)) ||
     books.find((x) => norm(x.title).startsWith(word) && word.length >= 3);
   return b ? { key: b.key, num: m[2] } : null;
+}
+
+/** True when the database has nothing to add to the phone's own results: a book and number that was found ("Green 141").
+ *  While typing (not `all`), also one or two letters, or a book colour on the way to a number ("Gre"). */
+export function phoneIsEnough(index: Index, raw: string, all: boolean): boolean {
+  const q = norm(raw);
+  if (!all && (q.length < 3 || index.books.some((b) => !b.short.includes(" ") && norm(b.short).startsWith(q)))) return true;
+  const bn = bookNumber(q, index.books);
+  return !!bn && index.songs.some((e) => e.b.includes(`${bn.key}:${bn.num}`));
 }
 
 export function searchLocal(index: Index, raw: string, limit = 30): { hits: Hit[]; books: Book[] } {

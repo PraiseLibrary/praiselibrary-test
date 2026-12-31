@@ -26,7 +26,10 @@ import { SearchPopup } from "./components/SearchPopup";
 import { InstallBanner } from "./components/InstallBanner";
 import { ContactCard } from "./components/ContactCard";
 import { promptInstall, useInstall } from "./lib/install";
+import "./fonts/fonts.css";
 import "./app.css";
+import displayFont from "./fonts/cormorant-garamond-latin-600-normal.woff2?url";
+import { initHealth, reportProblem } from "./lib/health";
 import { usePageViews } from "./lib/analytics";
 
 export function links() {
@@ -35,12 +38,9 @@ export function links() {
     { rel: "icon", href: `${import.meta.env.BASE_URL}brand/favicon.svg`, type: "image/svg+xml" },
     { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },
     { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}brand/apple-touch-icon.png` },
-    { rel: "preconnect", href: "https://fonts.googleapis.com" },
-    { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-    {
-      rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap",
-    },
+    // The headings' face, whose stand-in looks most different. One only: on a slow phone each file fetched early
+    // delays the page's first appearance. The others follow as the page asks for them (app/fonts/fonts.css).
+    { rel: "preload", as: "font", type: "font/woff2", href: displayFont, crossOrigin: "anonymous" },
   ];
 }
 
@@ -93,6 +93,8 @@ export default function App() {
     initEmbedGuard(visitorId);
     if (P) P.onOpen = (item: { href?: string } | null) => { if (item?.href) navigate(item.href); };
   }, [navigate]);
+
+  useEffect(() => initHealth(), []);
 
   // Connect to a recording's host as soon as someone reaches for its Play button.
   useEffect(() => initWarmup(), []);
@@ -214,6 +216,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   useRenamedRedirect();
   const offline = typeof navigator !== "undefined" && !navigator.onLine;
+  useEffect(() => { if (!notFound && navigator.onLine) reportProblem("page", `Whole page failed: ${error instanceof Error ? error.message : "unknown"}`); }, [error, notFound]);
   if (offline && !notFound) {
     return (
       <main className="page">

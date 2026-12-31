@@ -1,0 +1,8 @@
+/* The site's two typefaces, served with the site itself, so a page never waits for another company's server and the
+   type is right offline too (they are saved with the app's other files). Latin only; anything else uses the device's own fonts.
+   Both are free to use and change under the SIL Open Font License (see the licence files here).
+   Made small with fonttools from the @fontsource packages: Inter is one file for every weight from 400 to 600;
+   Cormorant Garamond keeps its full-height figures ("lnum"), which app.css asks for. */
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url("./cormorant-garamond-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 600; font-display: swap; src: url("./cormorant-garamond-latin-600-italic.woff2") format("woff2"); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 400 600; font-display: swap; src: url("./inter-latin-400-600.woff2") format("woff2"); }

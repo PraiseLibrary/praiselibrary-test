@@ -25,9 +25,17 @@ npm ci
 npm run data            # download song data from Supabase (or: npm run data:fixture for the offline sample)
 npm run dev             # local development
 npm run build           # pre-render every page into build/client, plus sitemap.xml, robots.txt and llms.txt
+npm run check:pages     # after a build: every page, link, reading and playlist recording
+npm run check:browser   # after a build: uses the site in Chrome as a visitor would
 # As the test copy: BASE_PATH=/praiselibrary-test/ NOINDEX=1 npm run build
 ```
 Pushing to `main` deploys to GitHub Pages (`.github/workflows/deploy-pages.yml`).
+
+## Checks before every publish
+Each push and each daily update runs both checks above between building and publishing. If one fails, nothing is published, the
+site stays as it was, and GitHub emails whoever is watching the repository. The failed check's name is in the run's log.
+`tests/browser.mjs` stands in for the database and the players, and picks its songs from the day's data, so neither an outage
+elsewhere nor a change to the library should fail it. When adding a feature, add a check for it there.
 
 ## Test copy, then the site
 The same code lives in two repositories:
@@ -80,16 +88,23 @@ Privacy page; it is GitHub Pages unless set.
 ## Saved in the visitor's browser
 Read and write it only through `app/lib/storage.ts`, and check the shape of whatever comes back: the Bubble site used some of
 the same keys with a different shape (song ids as text), and visitors still have those. Playlists are in `app/lib/playlists.ts`,
-Recently viewed in `app/lib/recent.ts`. Missing song details come from `search-index.json`, never from the database.
+Recently viewed in `app/lib/recent.ts`. Song details come from `search-index.json`, never from the database.
 
 ## Features and where they live
 - Search: boxes show a quick list as you type; Enter or "See all results" opens every match at `/search/?q=` (`app/routes/search.tsx`).
 - Browse filters (book, theme, Bible book, resource type, playable): `app/routes/songs.tsx`, kept in the address.
-- Playlists (browser only, same storage as the Bubble site): `app/lib/playlists.ts`, queue `app/lib/queue.ts`.
+- Playlists (browser only): `app/lib/playlists.ts`, saved as ids and dates only (`pl_lists_v2`), in the form of the database's
+  "Playlists" and "Playlist Songs" tables, ready for accounts. Lists in the older form (`pl_lists_v1`, also used by the Bubble
+  site) are copied across the first time and never changed. Recordings are looked up in `recordings.json`. Queue `app/lib/queue.ts`.
   Which sites each song is on (the icon columns) and how to make the playlist there: `app/lib/playlistLinks.ts`,
   `app/components/ExportPlaylist.tsx`, data built by `app/lib/exportData.ts`.
 - Song page resources (`app/components/SingPanel.tsx`): the title opens the link; "From …" opens the web page the link was
   found on (`"Source Pages"` table in Supabase, through `v_song_resources.source_page_*`).
+- Daily readings (`readings.json`, the whole year's plan): `app/lib/readings.ts`; which songs go with each: `app/lib/readingSongs.ts`.
+- Home's "Recently added" and "Popular" lists are fixed at each daily build (`home_lists.json`).
+- Health reports (load times and errors, nothing about the visitor): `app/lib/health.ts` → Edge Function `cm-perf` → tables
+  `cm_admin.perf_visits` and `perf_errors`, shown on the "Site health" dashboard. Reports from the test copy are marked `test`.
+- Fonts are in `app/fonts` (never from Google), saved for offline use with the app's files.
 - Song for the day and "Discover another song" (`discover.json`, kept for the browser tab): `app/lib/discover.ts`.
 - Lyrics: only songs cleared for display (`cm_lyrics_cleared_songs()`, then `cm_song_lyrics`) are downloaded and shown.
 - Contact card in the footer, with who to ask about each book: `app/components/ContactCard.tsx`.

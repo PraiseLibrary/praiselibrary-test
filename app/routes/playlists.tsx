@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { seo } from "../lib/seo";
 import { cleanLine } from "../lib/format";
-import { loadIndex } from "../lib/localSearch";
-import { createList, deleteList, fillDetails, itemKey, moveItem, removeItem, renameList, needDetails, storageBlocked, useLists, type PList } from "../lib/playlists";
+import { createList, deleteList, detailsNow, fillIn, itemKey, loadDetails, moveItem, removeItem, renameList, storageBlocked, useLists, type PList } from "../lib/playlists";
 import { loadPicks, picksReady, playQueue, toQueueItem } from "../lib/queue";
 import { PLAYLIST_NOTICE } from "../components/AddToPlaylist";
 import { RecentlyViewed } from "../components/Live";
@@ -19,31 +18,29 @@ export function meta() {
 }
 
 export default function Playlists() {
-  const lists = useLists();
+  const saved = useLists(); // ids only; the rest is looked up below
   // Which playlist is open is kept with this step of the browser's history, so Back from a song finds it open again.
   const navigate = useNavigate();
   const { state, search } = useLocation();
   const openId = (state as { list?: string } | null)?.list ?? null;
   const setOpenId = (id: string | null) => navigate({ search }, { replace: true, preventScrollReset: true, state: id ? { list: id } : null });
   const [name, setName] = useState("");
-  const open = lists.find((l) => l.id === openId) || null;
   const [, setPicked] = useState(false); // redraw once the playlist recordings are known
   useEffect(() => { loadPicks().then(() => setPicked(true)); }, []);
-  // Songs saved by the Bubble site have ids only: look their details up once.
-  const need = needDetails(lists);
-  const [lookup, setLookup] = useState<Lookup>("loading");
+  const [details, setDetails] = useState(detailsNow);
+  const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
+  const any = saved.length > 0;
   useEffect(() => {
-    if (!need) return;
+    if (!any || details) return;
     let current = true;
-    setLookup("loading");
-    loadIndex().then((index) => {
-      if (!current) return;
-      if (index) fillDetails(index);
-      setLookup(index ? "done" : "failed");
-    });
+    setFailed(false);
+    loadDetails().then((d) => { if (current) { setDetails(d); setFailed(!d); } });
     return () => { current = false; };
-  }, [need, tries]);
+  }, [any, details, tries]);
+  const lists = useMemo(() => fillIn(saved, details), [saved, details]);
+  const open = lists.find((l) => l.id === openId) || null;
+  const lookup: Lookup = details ? "done" : failed ? "failed" : "loading";
   return (
     <>
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <span aria-current="page">Playlists</span></nav>
@@ -112,7 +109,7 @@ function OpenList({ list, lookup, onRetry, onDeleted }: { list: PList; lookup: L
         </span>
       </div>
       {list.s.length === 0 && <p className="muted">Empty. Add songs from their song pages.</p>}
-      {lookup === "failed" && needDetails([list]) && <p className="muted small" role="status">Some song details couldn't be loaded. Your playlist is safe. <button type="button" className="linkbtn" onClick={onRetry}>Try again</button></p>}
+      {lookup === "failed" && list.s.length > 0 && <p className="muted small" role="status">Some song details couldn't be loaded. Your playlist is safe. <button type="button" className="linkbtn" onClick={onRetry}>Try again</button></p>}
       {list.s.length > 0 && (
         <ul className="songlist pl">
           <li className="plhead">
@@ -127,7 +124,7 @@ function OpenList({ list, lookup, onRetry, onDeleted }: { list: PList; lookup: L
                 {it.g ? (
                   <Link to={`/song/${it.g}/`} className="songrow-text pltext">
                     <span className="songrow-title">{name}</span>
-                    <span className="songrow-sub">{[it.l?.replace("#", ""), it.r && it.d ? `Recording: ${cleanLine(it.d)}` : null, picksReady() && !q ? "No recording to play" : null].filter(Boolean).join(" · ")}</span>
+                    <span className="songrow-sub">{[it.l?.replace("#", ""), it.r && it.d ? `Recording: ${cleanLine(it.d)}` : null, it.r && !it.u ? "This recording is no longer available" : picksReady() && !q ? "No recording to play" : null].filter(Boolean).join(" · ")}</span>
                   </Link>
                 ) : (
                   <span className="songrow-text pltext muted">{MISSING[lookup]}</span>

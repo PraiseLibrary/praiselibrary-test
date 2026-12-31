@@ -156,6 +156,7 @@ a.songrow-text:hover .songrow-title { color: var(--gold-ink); }
 @media (max-width: 700px) {
   .song-head { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 18px; }
   .song-head > .art { width: 104px !important; height: 104px !important; order: -1; border-radius: var(--cut-pic); }
+  .song-head > .art-num { font-size: 48px !important; } /* the song's number, when its picture can't load */
   .song-head .quote { font-size: 24px; }
   .song-head .actions { margin-top: 18px; gap: 10px; }
   .song-head .btn:not(.primary) { min-height: 50px; }
@@ -320,6 +321,10 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
 ul.plain li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 ul.plain li:last-child { border-bottom: 0; }
 .readings { margin-top: 8px; }
+.readings ul.plain > li { min-height: 57px; }
+.readings ul.plain > li > span { display: flex; align-items: center; gap: 4px; min-height: 44px; }
+.readings.waiting > * { visibility: hidden; }
+@media (scripting: none) { .readings.waiting { display: none; } }
 
 /* Filters */
 .selects { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
@@ -451,7 +456,7 @@ ul.plain li:last-child { border-bottom: 0; }
 span.reftab { display: inline-flex; align-items: center; cursor: default; }
 
 /* Readings */
-.reading-btn { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--link); cursor: pointer; text-align: left; min-height: 36px; }
+.reading-btn { display: block; background: none; border: 0; padding: 4px 0; font: inherit; color: var(--link); cursor: pointer; text-align: left; min-height: 44px; }
 .reading .songlist { margin: 4px 0 6px; }
 
 /* By Bible bookshelf */
