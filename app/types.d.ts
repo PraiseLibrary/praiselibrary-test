@@ -1,4 +1,4 @@
-type CMPlayerItem = { url: string; title?: string; sub?: string; href?: string };
+type CMPlayerItem = { url: string; title?: string; sub?: string; href?: string; restart?: boolean };
 
 interface Window {
   CMPlayer?: {

@@ -77,6 +77,11 @@ The key in `public/<key>.txt` is public by design.
 Nothing is sent for an address that shows another website or forwards elsewhere. `HOSTING` in the workflow is the name shown on the
 Privacy page; it is GitHub Pages unless set.
 
+## Saved in the visitor's browser
+Read and write it only through `app/lib/storage.ts`, and check the shape of whatever comes back: the Bubble site used some of
+the same keys with a different shape (song ids as text), and visitors still have those. Playlists are in `app/lib/playlists.ts`,
+Recently viewed in `app/lib/recent.ts`. Missing song details come from `search-index.json`, never from the database.
+
 ## Features and where they live
 - Search: boxes show a quick list as you type; Enter or "See all results" opens every match at `/search/?q=` (`app/routes/search.tsx`).
 - Browse filters (book, theme, Bible book, resource type, playable): `app/routes/songs.tsx`, kept in the address.

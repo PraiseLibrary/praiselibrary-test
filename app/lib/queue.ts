@@ -11,6 +11,7 @@ type Q = { items: QItem[]; i: number; loading: boolean } | null;
 
 let q: Q = null;
 let hooked = false;
+const SKIP_MS = 4000; // long enough to read why a song is skipped
 const NO_END = new Set(["drive", "apple", "bc"]);
 
 function player() { return typeof window !== "undefined" ? (window.CMPlayer as any) : null; }
@@ -60,6 +61,13 @@ function hook() {
     const note = P.el?.querySelector(".cmp-note");
     if (q && note && NO_END.has(kd?.[1]) && !note.textContent) note.textContent = `${kd[2] || "This player"} can't tell us when a song ends, so tap Next to carry on.`;
   };
+  // A video its owner blocks, or that has gone (embedguard.ts): show the message briefly, then carry on.
+  P.onBlocked = () => {
+    const at = q, i = q?.i ?? 0;
+    if (!at || i >= at.items.length - 1) return false;
+    setTimeout(() => { if (q === at && at.i === i) step(1); }, SKIP_MS);
+    return true;
+  };
   P.onEnded = () => { if (q && q.i < q.items.length - 1) step(1); };
 }
 
@@ -68,7 +76,7 @@ function playAt(i: number) {
   q.i = i;
   q.loading = true;
   const it = q.items[i];
-  playItem({ songId: it.songId, slug: it.slug, title: it.title, composers: it.composers, label: it.label, url: it.url, resourceId: it.resourceId });
+  playItem({ songId: it.songId, slug: it.slug, title: it.title, composers: it.composers, label: it.label, url: it.url, resourceId: it.resourceId, restart: true });
   q.loading = false;
   player()?.rerender?.();
 }

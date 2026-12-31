@@ -18,7 +18,8 @@ export function initEmbedGuard(visitor: () => string) {
     const f = document.querySelector<HTMLIFrameElement>(".cmp .cmp-media iframe");
     return f && f.src.includes("youtube.com/embed/") ? f : null;
   };
-  const vid = (f: HTMLIFrameElement) => { const i = f.src.indexOf("/embed/"); return i < 0 ? "" : f.src.substr(i + 7, 11); };
+  // The video playing now. The player switches YouTube videos inside one frame, so the frame's address can be an earlier one.
+  const vid = (f: HTMLIFrameElement) => `${now?.url || ""} ${f.src}`.match(/\/embed\/([\w-]{11})/)?.[1] || "";
   const listen = (f: HTMLIFrameElement) => {
     let n = 0;
     const ping = () => {
@@ -33,9 +34,9 @@ export function initEmbedGuard(visitor: () => string) {
     if (f && f !== watched) { watched = f; listen(f); f.addEventListener("load", () => listen(f)); }
   };
   const show = (f: HTMLIFrameElement, kind: "blocked" | "gone") => {
-    const P = window.CMPlayer as unknown as { el?: HTMLElement; mode?: string } | undefined;
+    const P = window.CMPlayer as unknown as { el?: HTMLElement; mode?: string; onBlocked?: () => boolean } | undefined;
     const m = P?.el?.querySelector(".cmp-media");
-    if (!m) return;
+    if (!m || m.querySelector(".cmp-blocked")) return;
     const id = vid(f);
     const box = document.createElement("div");
     box.className = "cmp-blocked"; box.setAttribute("role", "alert");
@@ -47,8 +48,11 @@ export function initEmbedGuard(visitor: () => string) {
       a.href = `https://www.youtube.com/watch?v=${id}`; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Watch on YouTube";
       box.appendChild(a);
     }
-    m.innerHTML = ""; m.appendChild(box);
-    if (P?.mode === "mini") P.el?.querySelector<HTMLButtonElement>("[data-a=restore]")?.click();
+    // Laid over the frame, not in place of it: the next YouTube song in a playlist reuses the frame, which phones let play.
+    m.appendChild(box);
+    const skipping = P?.onBlocked?.();
+    if (skipping) { const s = document.createElement("p"); s.textContent = "The next song will start in a moment."; box.appendChild(s); }
+    if (!skipping && P?.mode === "mini") P.el?.querySelector<HTMLButtonElement>("[data-a=restore]")?.click();
     if (id && !reported[id]) {
       reported[id] = 1;
       if (counting()) rpc("cm_track_event", { p_event: kind === "gone" ? "embed_gone" : "embed_blocked", p_song_id: now ? String(now.songId) : "", p_resource_id: now?.url || f.src, p_visitor: visitor() }).catch(() => {});

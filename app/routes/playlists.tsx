@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { seo } from "../lib/seo";
 import { cleanLine } from "../lib/format";
-import { rpc } from "../lib/supabase";
-import { createList, deleteList, fillDetails, itemKey, moveItem, removeItem, renameList, storageBlocked, useLists, type PItem, type PList } from "../lib/playlists";
+import { loadIndex } from "../lib/localSearch";
+import { createList, deleteList, fillDetails, itemKey, moveItem, removeItem, renameList, needDetails, storageBlocked, useLists, type PList } from "../lib/playlists";
 import { loadPicks, picksReady, playQueue, toQueueItem } from "../lib/queue";
 import { PLAYLIST_NOTICE } from "../components/AddToPlaylist";
 import { RecentlyViewed } from "../components/Live";
@@ -20,11 +20,30 @@ export function meta() {
 
 export default function Playlists() {
   const lists = useLists();
-  const [openId, setOpenId] = useState<string | null>(null);
+  // Which playlist is open is kept with this step of the browser's history, so Back from a song finds it open again.
+  const navigate = useNavigate();
+  const { state, search } = useLocation();
+  const openId = (state as { list?: string } | null)?.list ?? null;
+  const setOpenId = (id: string | null) => navigate({ search }, { replace: true, preventScrollReset: true, state: id ? { list: id } : null });
   const [name, setName] = useState("");
   const open = lists.find((l) => l.id === openId) || null;
   const [, setPicked] = useState(false); // redraw once the playlist recordings are known
   useEffect(() => { loadPicks().then(() => setPicked(true)); }, []);
+  // Songs saved by the Bubble site have ids only: look their details up once.
+  const need = needDetails(lists);
+  const [lookup, setLookup] = useState<Lookup>("loading");
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    if (!need) return;
+    let current = true;
+    setLookup("loading");
+    loadIndex().then((index) => {
+      if (!current) return;
+      if (index) fillDetails(index);
+      setLookup(index ? "done" : "failed");
+    });
+    return () => { current = false; };
+  }, [need, tries]);
   return (
     <>
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <span aria-current="page">Playlists</span></nav>
@@ -52,7 +71,7 @@ export default function Playlists() {
           ))}
         </ul>
       )}
-      {open && <OpenList list={open} onDeleted={() => setOpenId(null)} />}
+      {open && <OpenList key={open.id} list={open} lookup={lookup} onRetry={() => setTries(tries + 1)} onDeleted={() => setOpenId(null)} />}
       <RecentlyViewed />
     </>
   );
@@ -63,19 +82,12 @@ function Cover({ list }: { list: PList }) {
   return <Art src={first?.i} color={null} size={48} />;
 }
 
-function OpenList({ list, onDeleted }: { list: PList; onDeleted: () => void }) {
+type Lookup = "loading" | "failed" | "done";
+const MISSING: Record<Lookup, string> = { loading: "Loading…", failed: "Song details not loaded", done: "This song is no longer in the library" };
+
+function OpenList({ list, lookup, onRetry, onDeleted }: { list: PList; lookup: Lookup; onRetry: () => void; onDeleted: () => void }) {
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState(list.n);
-  // Items saved by the Bubble site have ids only: look up their titles and play links once.
-  useEffect(() => {
-    const missing = list.s.filter((x) => !x.ti || !x.g).map((x) => x.s);
-    if (!missing.length) return;
-    type Row = { id: number; title: string; slug: string; book_label: string | null; image_url: string | null; composers: string | null; play_embed_url: string | null };
-    rpc<Row[]>("cm_search_songs_v3", { p_song_ids: [...new Set(missing)].join(","), p_sort: "ids", p_limit: "200" })
-      .then((rows) => fillDetails(list.id, new Map(rows.map((r) => [r.id, { g: r.slug, ti: r.title, l: r.book_label, i: r.image_url, c: r.composers || "", pu: r.play_embed_url } as Partial<PItem>]))))
-      .catch(() => {});
-  }, [list.id, list.s]);
-
   const { links, failed } = useLinks();
   const [editing, setEditing] = useState(false); // phones: the icons make way for the move and remove buttons
   const rows = list.s.map((it) => cellsOf(it, links));
@@ -100,6 +112,7 @@ function OpenList({ list, onDeleted }: { list: PList; onDeleted: () => void }) {
         </span>
       </div>
       {list.s.length === 0 && <p className="muted">Empty. Add songs from their song pages.</p>}
+      {lookup === "failed" && needDetails([list]) && <p className="muted small" role="status">Some song details couldn't be loaded. Your playlist is safe. <button type="button" className="linkbtn" onClick={onRetry}>Try again</button></p>}
       {list.s.length > 0 && (
         <ul className="songlist pl">
           <li className="plhead">
@@ -117,7 +130,7 @@ function OpenList({ list, onDeleted }: { list: PList; onDeleted: () => void }) {
                     <span className="songrow-sub">{[it.l?.replace("#", ""), it.r && it.d ? `Recording: ${cleanLine(it.d)}` : null, picksReady() && !q ? "No recording to play" : null].filter(Boolean).join(" · ")}</span>
                   </Link>
                 ) : (
-                  <span className="songrow-text pltext muted">Loading…</span>
+                  <span className="songrow-text pltext muted">{MISSING[lookup]}</span>
                 )}
                 <span className="plcols">
                   {cols.map((c) => {

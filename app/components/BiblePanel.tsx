@@ -60,17 +60,28 @@ export function BiblePanel({ refs }: { refs: string[] }) {
         </div>
       )}
       <div {...(refs.length > 1 ? { role: "tabpanel", "aria-label": ref } : {})}>
-        {near && <Passage key={`${ref}|${version}`} reference={ref} version={version} single={refs.length === 1} />}
+        {!/ \d/.test(ref) ? <WholeBook name={ref} version={version} /> : near && <Passage key={`${ref}|${version}`} reference={ref} version={version} single={refs.length === 1} />}
       </div>
     </section>
   );
 }
+
+const gateway = (ref: string, version: V) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(ref)}&version=${version}`;
+
+/** A reference with no chapter ("Ephesians"): too much to show here. */
+function WholeBook({ name, version }: { name: string; version: V }) {
+  return <div className="passage"><p className="muted small">This song draws on the whole book. <a href={gateway(name, version)} target="_blank" rel="noopener">Read {name} ({version})</a></p></div>;
+}
+
+// The function's reasons that mean "try again later", not "this version isn't available".
+const BRIEF = new Set(["upstream_error", "empty"]);
 
 function Passage({ reference, version, single }: { reference: string; version: V; single: boolean }) {
   const [data, setData] = useState<Res | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [half, setHalf] = useState(1);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     const ac = new AbortController();
     setData(null); setFailed(false);
@@ -78,17 +89,17 @@ function Passage({ reference, version, single }: { reference: string; version: V
     if (half === 2) q.set("half", "2");
     fetch(`${SUPABASE_URL}/functions/v1/cm-bible?${q}`, { signal: ac.signal })
       .then((r) => r.json())
-      .then((j: Res) => setData(j))
+      .then((j: Res) => { if (typeof j?.ok !== "boolean" || (!j.ok && BRIEF.has(j.reason || ""))) setFailed(true); else setData(j); })
       .catch((e) => { if (e.name !== "AbortError") setFailed(true); });
     return () => ac.abort();
-  }, [reference, version, half]);
+  }, [reference, version, half, tries]);
 
   const verses = data?.verses ?? [];
   const shown = open ? verses : verses.slice(0, PREVIEW);
   return (
     <div className="passage">
       {!data && !failed && <p className="muted small">Loading…</p>}
-      {failed && <p className="muted small">Bible text isn't available right now. <a href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(reference)}&version=${version}`} target="_blank" rel="noopener">Read it on Bible Gateway</a>.</p>}
+      {failed && <p className="muted small">Bible text isn't available right now. <button type="button" className="linkbtn" onClick={() => setTries(tries + 1)}>Try again</button> or <a href={gateway(reference, version)} target="_blank" rel="noopener">read it on Bible Gateway</a>.</p>}
       {data && !data.ok && (
         <p className="muted small">
           {data.reason === "too_long" ? "This passage is too long to show here in this version. " : "This version can't be shown here yet. "}

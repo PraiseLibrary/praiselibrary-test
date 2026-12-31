@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { rpc } from "../lib/supabase";
-import { refSlug } from "../lib/format";
+import { bibleBookOf, refSlug } from "../lib/format";
 import { loadIndex } from "../lib/localSearch";
 import { chaptersOf, songsForReading } from "../lib/readings";
+import { loadRecent } from "../lib/recent";
 import { keyOfHost, orderKeys } from "../lib/sources";
 import { SongRow } from "./SongRow";
 import { Icon } from "./Icons";
@@ -48,7 +49,6 @@ export function Readings({ chapters }: { chapters?: string[] }) {
     return () => { live = false; };
   }, [day]);
   if (!rows?.length) return null;
-  const have = chapters ? new Set(chapters) : null;
   const step = (n: number) => { const d = new Date(`${day}T12:00:00`); d.setDate(d.getDate() + n); setDay(ymd(d)); };
   return (
     <section className="card readings">
@@ -64,8 +64,8 @@ export function Readings({ chapters }: { chapters?: string[] }) {
       <ul className="plain">
         {rows.map((r) => (
           <li key={`${day}-${r.reading_no}`}>
-            {r.song_count > 0 && (!have || have.has(r.label)) ? (
-              <ReadingSongs label={r.label} count={r.song_count} />
+            {r.song_count > 0 ? (
+              <ReadingSongs label={r.label} count={r.song_count} pages={chapters} />
             ) : (
               <span>{r.label} <span className="muted small">· no songs yet</span></span>
             )}
@@ -76,25 +76,28 @@ export function Readings({ chapters }: { chapters?: string[] }) {
   );
 }
 
-function ReadingSongs({ label, count }: { label: string; count: number }) {
+function ReadingSongs({ label, count, pages }: { label: string; count: number; pages?: string[] }) {
   const [open, setOpen] = useState(false);
   const [songs, setSongs] = useState<Card[] | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!open || songs) return;
-    loadIndex().then((idx) => setSongs(idx ? songsForReading(idx, label) : []));
+    setFailed(false);
+    loadIndex().then((idx) => { if (idx) setSongs(songsForReading(idx, label)); else setFailed(true); });
   }, [open, songs, label]);
-  // A range ("Revelation 3–4") links to the first of its chapters.
-  const first = chaptersOf(label)[0];
+  // A reading is often a range ("Revelation 3–4"): link to each of its chapters that has a page.
+  // A one-chapter or short book is named without a number ("Jude"): all of its chapters.
+  const links = /\d$/.test(label.trim()) ? chaptersOf(label).filter((c) => !pages || pages.includes(c)) : (pages || []).filter((c) => bibleBookOf(c) === label.trim());
   return (
     <div className="reading">
       <button type="button" className="reading-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         <strong>{label}</strong> <span className="muted small">· {count} song{count > 1 ? "s" : ""}</span> <span aria-hidden="true">{open ? "▴" : "▾"}</span>
       </button>
       {open && (
-        songs === null ? <p className="muted small">Loading…</p> : (
+        failed ? <p className="muted small">The songs couldn't be loaded. Close this and open it again when you're online.</p> : songs === null ? <p className="muted small">Loading…</p> : (
           <>
             <ul className="songlist">{songs.map((c) => <SongRow key={c.id} s={c} />)}</ul>
-            <p className="small"><Link to={`/bible/${refSlug(first)}/`}>All songs on {first} →</Link></p>
+            {links.length > 0 && <p className="small">All songs on {links.map((c, i) => <span key={c}>{i > 0 && " · "}<Link to={`/bible/${refSlug(c)}/`}>{c}</Link></span>)}</p>}
           </>
         )
       )}
@@ -103,17 +106,13 @@ function ReadingSongs({ label, count }: { label: string; count: number }) {
 }
 
 // ---- Recently viewed (kept in this browser only) ----
-const KEY = "pl_recent_v1";
-export function rememberSong(c: Card) {
-  try {
-    const list: Card[] = JSON.parse(localStorage.getItem(KEY) || "[]").filter((x: Card) => x.id !== c.id);
-    list.unshift(c);
-    localStorage.setItem(KEY, JSON.stringify(list.slice(0, 12)));
-  } catch {}
-}
 export function RecentlyViewed() {
   const [list, setList] = useState<Card[]>([]);
-  useEffect(() => { try { setList(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch {} }, []);
+  useEffect(() => {
+    let current = true;
+    loadRecent((songs) => { if (current) setList(songs); });
+    return () => { current = false; };
+  }, []);
   if (!list.length) return null;
   return (
     <section>

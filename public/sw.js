@@ -4,16 +4,16 @@
 //   postbuild stamps BUILD with a hash of those files, so each deploy installs a fresh worker.
 //   The logo, home-screen icons, topic pictures and source icons are on that list too.
 // - Pages and page data: the network is tried first (2.5 s); if it is slow or offline, the saved copy is used.
-// - Home, All songs, By Bible and every book list are saved when the app is installed or first opened,
+// - Home, All songs, By Bible, Albums, Playlists, About and every book list are saved when the app is installed or first opened,
 //   so a hymn can be found by number at a meeting with no signal. Song pages are saved once visited.
 // Audio and video still need a connection (they stream from their own sites).
 const BUILD = "__BUILD__";
 const STATIC = `pl-static-${BUILD}`;
 const PAGES = "pl-pages-v3";
 const scope = new URL(self.registration.scope).pathname; // "/" or "/praiselibrary-web/"
-const PRECACHE = ["", "songs", "search", "bible", "books/orange", "books/blue", "books/purple", "books/green", "books/blue-hymn-book"]
-  // Page, its data for in-app links ("songs.data") and for addresses ending in "/" ("songs/_.data", used by Back).
-  .flatMap((p) => p ? [scope + `${p}/`, scope + `${p}.data`, scope + `${p}/_.data`] : [scope, scope + "_.data"])
+// Files of the pages to save, listed by postbuild (OFFLINE_PAGES and every book on the Home shelf).
+const PAGE_FILES = "__PAGES__";
+const PRECACHE = PAGE_FILES.map((f) => scope + f)
   .concat([scope + "404.html", scope + "song-ids.json", scope + "ids.json", scope + "search-index.json", scope + "playlist-picks.json", scope + "playlist-export.json", scope + "discover.json", scope + "manifest.webmanifest"]);
 
 async function precacheAssets() {

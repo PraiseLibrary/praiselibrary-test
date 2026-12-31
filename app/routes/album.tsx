@@ -1,7 +1,7 @@
 import { Link, data, useLoaderData } from "react-router";
 import { db, toCard } from "../data/db.server";
 import { breadcrumbLd, seo } from "../lib/seo";
-import { trimText } from "../lib/format";
+import { hasLongWord, trimText } from "../lib/format";
 import { SITE_URL } from "../site";
 import { SongRow } from "../components/SongRow";
 import { SourceIcon } from "../components/SourceIcon";
@@ -44,7 +44,7 @@ export default function AlbumPage() {
         {a.cover ? <img src={a.cover} alt={`${a.title} cover`} className="cover square" width={128} height={128} /> : null}
         <div>
           <p className="label">{a.type || "Album"}</p>
-          <h1>{a.title}</h1>
+          <h1 className={hasLongWord(a.title) ? "longword" : undefined}>{a.title}</h1>
           <p className="muted">
             {[a.artist, a.year, `${tracks.length} song${tracks.length > 1 ? "s" : ""} in the library`, a.label !== a.artist ? a.label : null].filter(Boolean).join(" · ")}
           </p>

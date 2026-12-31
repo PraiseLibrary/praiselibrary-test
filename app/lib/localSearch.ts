@@ -14,7 +14,7 @@ export const entryToCard = (e: Entry): Card => ({ id: e.i, slug: e.s, title: e.t
 
 let loading: Promise<Index | null> | null = null;
 export function loadIndex(): Promise<Index | null> {
-  loading ??= fetch(`${import.meta.env.BASE_URL}search-index.json`).then((r) => (r.ok ? r.json() : null)).catch(() => { loading = null; return null; });
+  loading ??= fetch(`${import.meta.env.BASE_URL}search-index.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).catch(() => { loading = null; return null; });
   return loading;
 }
 

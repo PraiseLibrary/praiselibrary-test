@@ -20,6 +20,9 @@ export function bookKey(b: { short_name?: string | null; title: string }): strin
   return String((b.short_name || "").trim() || b.title).trim().replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
 }
 
+/** Has a word too long to sit beside the cover on a phone at the full heading size ("Christadelphian", "Instrumental"). */
+export const hasLongWord = (s: string) => s.split(/[\s-]+/).some((w) => w.length > 11);
+
 export function trimText(s: string, n: number): string {
   return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
 }

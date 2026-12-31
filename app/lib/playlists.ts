@@ -5,6 +5,9 @@
 //        | { s, r: resourceId, d: "source · type", t: type, u: url }   one particular recording
 // Extra fields added here (ignored by the Bubble site): g slug, ti title, l book label, i image, c composers, pu song's default play url.
 import { useEffect, useState } from "react";
+import { appStarted } from "./hydrated";
+import type { Index } from "./localSearch";
+import { isRecord, readSaved, toId, writeSaved } from "./storage";
 
 export type PItem = { s: number; r?: number; d?: string; t?: string; u?: string; g?: string; ti?: string; l?: string | null; i?: string | null; c?: string; pu?: string | null };
 export type PList = { id: string; n: string; s: PItem[] };
@@ -18,26 +21,24 @@ const safeUrl = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : undefined);
 
 // The Bubble site saved song and recording ids as text (and at first as bare ids); this site matches them as numbers.
 function cleanItem(x: unknown): PItem | null {
-  const { s, r, ...rest } = (typeof x === "object" && x ? x : { s: x }) as { s?: unknown; r?: unknown };
-  const song = Number(s), res = Number(r);
-  return song > 0 ? { ...rest, s: song, ...(res > 0 ? { r: res } : {}) } : null;
+  const { s, r, ...rest } = isRecord(x) ? x : { s: x };
+  const song = toId(s), res = toId(r);
+  return song ? { ...rest, s: song, ...(res ? { r: res } : {}) } : null;
+}
+function cleanList(x: unknown): PList | null {
+  if (!isRecord(x) || !x.id) return null;
+  return { id: String(x.id), n: String(x.n || "Playlist"), s: (Array.isArray(x.s) ? x.s : []).map(cleanItem).filter((i): i is PItem => !!i) };
 }
 
 export function loadLists(): PList[] {
   if (memory) return memory;
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
-    if (!Array.isArray(raw)) return [];
-    return raw.map((l: PList) => ({ id: String(l.id), n: String(l.n || "Playlist"), s: (l.s || []).map(cleanItem).filter((x): x is PItem => !!x) }));
-  } catch {
-    storageBlocked = true;
-    memory = memory || [];
-    return memory;
-  }
+  const { value, blocked } = readSaved(KEY);
+  if (blocked) { storageBlocked = true; return (memory = []); }
+  return Array.isArray(value) ? value.map(cleanList).filter((l): l is PList => !!l) : [];
 }
 function save(lists: PList[]) {
-  try { localStorage.setItem(KEY, JSON.stringify(lists)); memory = null; }
-  catch { storageBlocked = true; memory = lists; }
+  if (writeSaved(KEY, lists)) memory = null;
+  else { storageBlocked = true; memory = lists; }
   window.dispatchEvent(new Event("pl-lists"));
 }
 
@@ -70,22 +71,26 @@ export function moveItem(id: string, key: string, by: -1 | 1) {
     return { ...l, s };
   }));
 }
-/** Fills in titles, slugs and play links for items saved by the Bubble site (ids only). */
-export function fillDetails(id: string, details: Map<number, Partial<PItem>>) {
+const incomplete = (x: PItem) => !x.ti || !x.g;
+/** Does any playlist hold songs saved by the Bubble site, which kept ids only? */
+export const needDetails = (lists: PList[]) => lists.some((l) => l.s.some(incomplete));
+/** Fills in their titles, addresses and pictures from the search index saved on the phone (no database call). */
+export function fillDetails(index: Index) {
+  const byId = new Map(index.songs.map((e) => [e.i, e]));
   let changed = false;
-  const lists = loadLists().map((l) => (l.id !== id ? l : { ...l, s: l.s.map((x) => {
-    const d = details.get(x.s);
-    if (!d || (x.ti && x.g)) return x;
+  const lists = loadLists().map((l) => ({ ...l, s: l.s.map((x) => {
+    const e = incomplete(x) ? byId.get(x.s) : undefined;
+    if (!e) return x;
     changed = true;
-    return { ...x, ...d };
+    return { ...x, g: e.s, ti: e.t, l: e.l || null, i: e.a || null, c: e.n, pu: e.p || null };
   }) }));
-  // Saving redraws the playlist, which looks up anything still missing. Saving no change would repeat that forever.
+  // Saving redraws the page, so save only a real change.
   if (changed) save(lists);
 }
 
 /** React hook: the current lists, kept in step across tabs and components. */
 export function useLists(): PList[] {
-  const [lists, setLists] = useState<PList[]>([]);
+  const [lists, setLists] = useState<PList[]>(() => (appStarted() ? loadLists() : []));
   useEffect(() => {
     const read = () => setLists(loadLists());
     read();

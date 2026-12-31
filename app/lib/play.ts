@@ -4,7 +4,9 @@ import { track } from "./analytics";
 import { counting } from "../site";
 import { rpc } from "./supabase";
 
-export type PlayItem = { songId: number; slug: string; title: string; composers?: string; label?: string | null; url: string; resourceId?: number };
+export type PlayItem = { songId: number; slug: string; title: string; composers?: string; label?: string | null; url: string; resourceId?: number;
+  /** Start from the beginning even if this recording is already playing (moving through a playlist). */
+  restart?: boolean };
 
 export function visitorId() {
   try {
@@ -17,8 +19,11 @@ export function visitorId() {
 export function playItem(p: PlayItem) {
   if (typeof window === "undefined" || !p.url) return;
   const sub = [p.composers, p.label].filter(Boolean).join(" · ");
-  window.CMPlayer?.load({ url: p.url, title: p.title, sub, href: `/song/${p.slug}/` });
+  const P = window.CMPlayer as unknown as { url?: string | null; playing?: boolean } | undefined;
+  const already = P?.url === p.url && !!P.playing && !p.restart; // pressed again while it plays: not another play
+  window.CMPlayer?.load({ url: p.url, title: p.title, sub, href: `/song/${p.slug}/`, restart: p.restart });
   setNowPlaying(p.url, p.songId);
+  if (already) return;
   track("pl_play", { song_id: p.songId, song_slug: p.slug, resource_id: p.resourceId, source: p.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] });
   // Count plays only at the site's own address, not on test copies.
   if (counting()) {

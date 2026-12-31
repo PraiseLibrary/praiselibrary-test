@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, data, useLoaderData, useNavigate } from "react-router";
 import { bookEntries, db, shelf } from "../data/db.server";
 import { breadcrumbLd, seo } from "../lib/seo";
-import { trimText } from "../lib/format";
+import { hasLongWord, trimText } from "../lib/format";
 import { SITE_URL } from "../site";
 import { SongRow } from "../components/SongRow";
 import { SourceIcon } from "../components/SourceIcon";
@@ -54,7 +54,7 @@ export default function BookPage() {
       <header className="book-head">
         {b.image ? <img src={b.image} alt={`${b.title} cover`} className="cover" width={96} height={128} /> : <span className={`cover spine ink-${b.spineInk}`} style={{ background: b.spine }} aria-hidden="true" />}
         <div>
-          <h1>{b.title}</h1>
+          <h1 className={hasLongWord(b.title) ? "longword" : undefined}>{b.title}</h1>
           <p className="muted">
             {entries.length} songs{b.publisher ? ` · ${b.publisher}` : ""}{b.year ? ` · ${b.year}` : ""}
             {b.website && (<> · <a href={b.website.startsWith("http") ? b.website : `https://${b.website}`} rel="noopener">{b.website.replace(/^https?:\/\//, "")}</a></>)}

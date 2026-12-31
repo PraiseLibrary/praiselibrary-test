@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link, useLoaderData, useSearchParams } from "react-router";
+import { useMemo } from "react";
+import { Link, useLoaderData, useLocation, useNavigate, useSearchParams } from "react-router";
 import { db, shelf, toCard } from "../data/db.server";
 import { seo } from "../lib/seo";
 import { CANON, TYPE_LABEL, bibleBookOf, chapterOf, chapterOrder } from "../lib/format";
@@ -68,8 +68,12 @@ export default function Songs() {
   // Pre-rendered HTML has no filters; apply the address's filters once the page is running.
   const params = hydrated ? urlParams : new URLSearchParams();
   const f = readFilters(params);
-  const [shown, setShown] = useState(PAGE);
-  const set = (next: FilterState) => { setParams(writeFilters(next, urlParams), { replace: true, preventScrollReset: true }); setShown(PAGE); };
+  // "Show more" is kept with this step of the browser's history, so Back from a song returns to the same spot.
+  const navigate = useNavigate();
+  const { state, search } = useLocation();
+  const shown = (hydrated && Number((state as { shown?: number } | null)?.shown)) || PAGE;
+  const showMore = () => navigate({ search }, { replace: true, preventScrollReset: true, state: { shown: shown + PAGE } });
+  const set = (next: FilterState) => { setParams(writeFilters(next, urlParams), { replace: true, preventScrollReset: true }); };
   const list = useMemo(() => applyFilters(rows, f), [rows, params.toString()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const props = { f, opts, books, count: list.length, set };
@@ -86,7 +90,7 @@ export default function Songs() {
       </ul>
       {list.length === 0 && <p className="muted">No songs match. Try removing a filter.</p>}
       {shown < list.length && (
-        <p><button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>Show more ({Math.min(shown, list.length)} of {list.length} shown)</button></p>
+        <p><button type="button" className="btn" onClick={showMore}>Show more ({Math.min(shown, list.length)} of {list.length} shown)</button></p>
       )}
       {/* Full list for search engines and visitors without JavaScript: every song stays linked in the page. */}
       <noscript>

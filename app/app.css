@@ -230,6 +230,8 @@ dd { margin: 0; }
 .buybook { margin: 0 0 14px; }
 .buybook p { margin: 0 0 8px; }
 .book-head > div { min-width: 0; }
+@media (max-width: 560px) { h1.longword { font-size: clamp(28px, 8.8vw, 42px); overflow-wrap: break-word; } }
+@media (max-width: 340px) { .book-head .btn { padding: 0 12px; } }
 .buybook .btn { white-space: normal; padding-top: 8px; padding-bottom: 8px; }
 
 /* A–Z */

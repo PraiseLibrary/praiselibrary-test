@@ -151,7 +151,7 @@ function render() {
  bd.classList.toggle('on', m === 'expanded');
 }
 /* used by dock.ts: carry on if paused (sources the page can control) */
-P.resume = function () { if (canControl() && !P.playing) { P.playing = true; send('play'); render(); } };
+P.resume = function () { if (canControl() && !P.playing) { again(); render(); } };
 P.rerender = function () { if (!el.hidden) render(); };
 function setMode(m) {
  if (m === 'expanded' && el.getAttribute('data-kind') !== 'video') m = 'card';
@@ -164,7 +164,7 @@ function send(cmd) {
  if (P.src === 'file' && a) { cmd === 'pause' ? a.pause() : a.play(); return; }
  if (!f || !f.contentWindow) return;
  if (P.src === 'yt') post(f, { event: 'command', func: cmd === 'pause' ? 'pauseVideo' : 'playVideo', args: [] });
- if (P.src === 'vimeo') post(f, { method: cmd });
+ if (P.src === 'vimeo' || P.src === 'sc') post(f, { method: cmd });
 }
 /* finish detection: subscribe to each embed's events; ended() fires at most once per item */
 function hello(f, src) {
@@ -173,8 +173,22 @@ function hello(f, src) {
  if (src === 'vimeo') { post(f, { method: 'addEventListener', value: 'ended' }); post(f, { method: 'addEventListener', value: 'play' }); post(f, { method: 'addEventListener', value: 'pause' }); }
  if (src === 'sc') post(f, { method: 'addEventListener', value: 'finish' });
 }
-function ended() { if (!P.url || P.endedUrl === P.url) return; P.endedUrl = P.url; P.playing = false; render(); if (P.onEnded) P.onEnded(); }
-function setPlaying(v) { if (P.playing !== v) { P.playing = v; render(); } }
+/* the same song again, after it finished or was paused */
+function again() {
+ if (P.endedUrl === P.url || P.restart) rewind();
+ P.endedUrl = null; P.playing = true; hold(); send('play');
+}
+function rewind() {
+ var f = $('.cmp-media iframe'), a = $('.cmp-media audio');
+ if (P.src === 'file' && a) { try { a.currentTime = 0; } catch (e) {} }
+ else if (P.src === 'yt') post(f, { event: 'command', func: 'seekTo', args: [0, true] });
+ else if (P.src === 'vimeo') post(f, { method: 'setCurrentTime', value: 0 });
+ else if (P.src === 'sc') post(f, { method: 'seekTo', value: 0 });
+}
+/* an embed that is started again can still send a late "finished" for the last play: ignore it until the new play begins */
+function hold() { P.holdUntil = Date.now() + 3000; }
+function ended() { if (!P.url || P.endedUrl === P.url || Date.now() < (P.holdUntil || 0)) return; P.endedUrl = P.url; P.playing = false; render(); if (P.onEnded) P.onEnded(); }
+function setPlaying(v) { if (v) P.holdUntil = 0; if (P.playing !== v) { P.playing = v; render(); } }
 window.addEventListener('message', function (e) {
  var f = $('.cmp-media iframe'); if (!f || e.source !== f.contentWindow) return;
  var d = e.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
@@ -202,7 +216,7 @@ el.addEventListener('click', function (e) {
  if (a === 'min') setMode('mini');
  else if (a === 'restore' || a === 'shrink') setMode('card');
  else if (a === 'expand') setMode('expanded');
- else if (a === 'pp') { P.playing = !P.playing; send(P.playing ? 'play' : 'pause'); render(); }
+ else if (a === 'pp') { if (P.playing) { P.playing = false; send('pause'); } else again(); render(); }
  else if (a === 'qprev' || a === 'qnext') { if (P.onQ) P.onQ(a); }
  else if (a === 'open') { if (P.onOpen) P.onOpen(P.cur); if (P.mode === 'expanded') setMode('card'); }
  else if (a === 'close') { P.teardown(); }
@@ -228,7 +242,11 @@ P.load = function (D) {
  if (kd[1] === 'spotify') { var ou = D.url.replace(/open\.spotify\.com\/embed(-podcast)?\//, 'open.spotify.com/').split('?')[0]; var oa = document.createElement('a'); oa.href = ou; oa.target = '_blank'; oa.rel = 'noopener'; oa.textContent = 'Open in Spotify'; nt.appendChild(document.createTextNode('30-second preview only. ')); nt.appendChild(oa); nt.appendChild(document.createTextNode(' to play the full recording.')); }
  else if (kd[1] === 'apple') nt.textContent = '30-second preview unless you’re signed in to Apple Music';
  $('.cmp-sub').textContent = sub + (sub ? ' · ' : '') + kd[2];
- if (D.url !== P.url) {
+ if (D.url === P.url) {
+  if (canControl() || P.src === 'sc') { P.restart = !!D.restart; if (!P.playing || D.restart) again(); P.restart = false; }
+  else if (P.mode === 'mini') P.mode = 'card'; /* its own Play button is the only way to start it: show it */
+ } else {
+  var bx = $('.cmp-blocked'); if (bx) bx.remove(); /* embedguard's message about the last video */
   var media = $('.cmp-media'), of = $('.cmp-media iframe'), oa2 = $('.cmp-media audio'), reused = false;
   /* same source as the current item: switch inside the existing player so it keeps playing (also while minimised and on phones) */
   if (P.url && kd[1] === P.src) {
@@ -236,7 +254,7 @@ P.load = function (D) {
    else if (kd[1] === 'vimeo' && of && vmId(D.url)) { post(of, { method: 'loadVideo', value: +vmId(D.url) }); setTimeout(function () { post(of, { method: 'play' }); }, 600); reused = true; }
    else if (kd[1] === 'file' && oa2) { oa2.src = D.url; try { var pr = oa2.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} reused = true; }
   }
-  P.url = D.url; P.src = kd[1]; P.playing = true; P.endedUrl = null;
+  P.url = D.url; P.src = kd[1]; P.playing = true; P.endedUrl = null; P.holdUntil = 0; if (reused) hold();
   el.setAttribute('data-kind', kd[0]); el.setAttribute('data-src', kd[1]);
   if (!reused) {
    el.style.setProperty('--ar', '16 / 9'); el.style.setProperty('--ah', AH[kd[1]] || '96px');

@@ -24,12 +24,21 @@ export function chaptersOf(label: string): string[] {
   return Array.from({ length: to - from + 1 }, (_, i) => `${book} ${from + i}`);
 }
 
-/** Songs for a reading, from the search index saved on the phone (no database call; works offline). */
+/** Songs for a reading, from the search index saved on the phone (no database call; works offline).
+ *  The same rule as the database's count: "Jude" takes the whole book, and "Psalm 119:41–80" leaves out songs
+ *  that name other verses of the chapter only. */
 export function songsForReading(idx: Index, label: string): Card[] {
   const want = new Set(chaptersOf(label));
-  return idx.songs
-    .filter((e) => e.r.split(",").some((x) => want.has(x.trim().replace(/:.*$/, ""))))
-    .map(entryToCard);
+  const wholeBook = /\d$/.test(label.trim()) ? null : label.trim();
+  const part = label.match(/:(\d+)\s*[-–]\s*(\d+)$/);
+  const matches = (ref: string) => {
+    const chapter = ref.replace(/:.*$/, "");
+    if (wholeBook) return chapter.replace(/ \d+$/, "") === wholeBook;
+    if (!want.has(chapter)) return false;
+    const v = part && ref.match(/:(\d+)(?:-(\d+))?$/);
+    return !v || (Number(v[1]) <= Number(part![2]) && Number(v[2] ?? v[1]) >= Number(part![1]));
+  };
+  return idx.songs.filter((e) => e.r.split(",").some((x) => matches(x.trim()))).map(entryToCard);
 }
 
 export function useReadings(day: string) {

@@ -50,12 +50,17 @@ console.log(`postbuild: ${dataCopies} trailing-slash data files`);
   const pictures = [...files("brand"), ...files("topics"), ...files("icons/sources").filter((f) => f.endsWith(".png"))].filter((f) => !f.endsWith("share.png"));
   const assets = [...files("assets"), ...pictures];
   writeFileSync(join(client, "asset-list.json"), JSON.stringify(assets));
+  // Pages saved for offline use: the page itself, its data for in-app links ("songs.data") and for addresses ending
+  // in "/" ("songs/_.data", used by Back). Search and Playlists have no data file. A new book on the shelf joins by itself.
+  const OFFLINE_PAGES = ["", "songs", "search", "bible", "albums", "playlists", "about", ...JSON.parse(readFileSync(join("data/cache", "books_home.json"), "utf8")).map((b) => `books/${b.key}`)];
+  const saved = OFFLINE_PAGES.flatMap((p) => (p ? [`${p}/index.html`, `${p}.data`, `${p}/_.data`] : ["index.html", "_.data"]))
+    .filter((f) => existsSync(join(client, f))).map((f) => f.replace(/(^|\/)index\.html$/, "$1"));
   const sw = join(client, "sw.js");
   if (existsSync(sw)) {
     const { createHash } = await import("node:crypto");
-    const build = pictures.reduce((h, f) => h.update(readFileSync(join(client, f))), createHash("sha256").update(assets.join("\n"))).digest("hex").slice(0, 10);
-    writeFileSync(sw, readFileSync(sw, "utf8").replace("__BUILD__", build));
-    console.log(`postbuild: service worker build ${build}, ${assets.length} app files`);
+    const build = pictures.reduce((h, f) => h.update(readFileSync(join(client, f))), createHash("sha256").update([...assets, ...saved].join("\n"))).digest("hex").slice(0, 10);
+    writeFileSync(sw, readFileSync(sw, "utf8").replace("__BUILD__", build).replace('"__PAGES__"', JSON.stringify(saved)));
+    console.log(`postbuild: service worker build ${build}, ${assets.length} app files, ${saved.length} page files`);
   }
 }
 
