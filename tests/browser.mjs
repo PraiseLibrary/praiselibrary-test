@@ -76,6 +76,25 @@ await check("Home", async () => {
   ok("the site's own fonts are used", await p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => /Cormorant/.test(f.family) && f.status === "loaded") && [...document.fonts].some((f) => /Inter/.test(f.family) && f.status === "loaded"); }));
 });
 
+await check("Home shelf", async () => {
+  for (const width of [320, 412, 768, 1200]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.goto(at(""));
+    // A long title and larger text than usual: each count must stay inside its spine, clear of the title.
+    const bad = await p.evaluate(async () => {
+      await document.fonts.ready;
+      document.querySelector(".bookspine-t").textContent = "A Much Longer Worship Book";
+      for (const el of document.querySelectorAll(".bookspine-t, .bookspine-n")) el.style.fontSize = `${parseFloat(getComputedStyle(el).fontSize) * 1.3}px`;
+      return [...document.querySelectorAll(".bookspine")].filter((a) => {
+        const s = a.getBoundingClientRect(), t = a.querySelector(".bookspine-t").getBoundingClientRect(), n = a.querySelector(".bookspine-n").getBoundingClientRect();
+        return s.bottom - n.bottom < 13 || n.top - t.bottom < 4;
+      }).map((a) => a.textContent);
+    });
+    ok(`the song counts sit inside their books at ${width} px`, !bad.length, bad);
+  }
+  await p.setViewportSize(phone.viewport);
+});
+
 await check("Search", async () => {
   database = () => [];
   await p.goto(at("search/"));

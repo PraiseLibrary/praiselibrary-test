@@ -575,12 +575,13 @@ span.reftab { display: inline-flex; align-items: center; cursor: default; }
 .hs-results .hint, .hs-results > p { margin: 8px 4px; }
 @media (max-width: 700px) { .hero { padding-top: 24px; } .hs { margin-top: 22px; } .hs-field { padding-left: 20px; } .hs-examples { margin-top: 14px; } }
 
-/* The songbooks on their shelf (BookShelf.tsx) */
+/* The songbooks on their shelf (BookShelf.tsx). Spines have a minimum height, not a fixed one: a long title or
+   larger phone text makes its book taller, so the song count never slides off the bottom. */
 .shelf { position: relative; z-index: 2; margin-top: 30px; }
 @media (min-width: 961px) { .shelf-in { min-height: 326px; } } /* room for the tallest preview, so opening a book never moves the page */
 .shelf-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 56px; align-items: end; perspective: 1600px; }
 .shelf-books { display: flex; align-items: flex-end; gap: 8px; }
-.bookspine { position: relative; width: 104px; height: calc(300px - var(--h)); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 26px 0 14px; border-radius: 5px 5px 2px 2px; background-color: var(--c); background-image: linear-gradient(90deg, rgba(0, 0, 0, .24), rgba(255, 255, 255, .12) 34%, rgba(0, 0, 0, .2)), linear-gradient(transparent 12px, rgba(230, 185, 92, .9) 12px, rgba(230, 185, 92, .9) 15px, transparent 15px); text-decoration: none; cursor: pointer; transition: transform .4s cubic-bezier(.2, .8, .2, 1); -webkit-tap-highlight-color: transparent; }
+.bookspine { position: relative; width: 104px; min-height: calc(300px - var(--h)); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 26px 0 14px; border-radius: 5px 5px 2px 2px; background-color: var(--c); background-image: linear-gradient(90deg, rgba(0, 0, 0, .24), rgba(255, 255, 255, .12) 34%, rgba(0, 0, 0, .2)), linear-gradient(transparent 12px, rgba(230, 185, 92, .9) 12px, rgba(230, 185, 92, .9) 15px, transparent 15px); text-decoration: none; cursor: pointer; transition: transform .4s cubic-bezier(.2, .8, .2, 1); -webkit-tap-highlight-color: transparent; }
 .bookspine.ink-light, .bookspine.ink-light:hover, .spread-l.ink-light { color: #fff; }
 .bookspine.ink-dark, .bookspine.ink-dark:hover, .spread-l.ink-dark { color: #1a1d2a; }
 @media (hover: hover) { .bookspine:hover { transform: translateY(-8px); } }
@@ -630,7 +631,7 @@ span.reftab { display: inline-flex; align-items: center; cursor: default; }
 @media (max-width: 700px) {
   .shelf { margin-top: 40px; }
   .shelf-books { gap: 6px; }
-  .bookspine { flex: 1 1 0; width: auto; height: calc(262px - var(--h)); padding-top: 24px; }
+  .bookspine { flex: 1 1 0; width: auto; min-height: calc(262px - var(--h)); padding-top: 24px; }
   .bookspine-t { font-size: 22px; }
   .spread { grid-template-columns: minmax(0, 1fr); }
   .spread-l h3 { font-size: 32px; }
