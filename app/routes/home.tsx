@@ -16,7 +16,9 @@ export function loader() {
   const resources = songs.reduce((n, s) => n + s.resources.length, 0);
   // Each book on the shelf, with its five most popular songs for the preview. Green hymns show their first line,
   // because the number is already beside it; "(Orange)" after a title says nothing inside the Orange book.
-  const books = listedBooks().map(({ key, title, short, spine, spineInk, count }) => {
+  // Spines stand oldest first, by publishing year (Josh, 1 Jan 2027); a book with no year goes at the end.
+  const byYear = listedBooks().sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity) || a.sort - b.sort);
+  const books = byYear.map(({ key, title, short, spine, spineInk, count }) => {
     const popular = db().bookPopular.get(key);
     const top = popular?.length ? popular : bookEntries(key).slice(0, 5).map((e) => db().songById.get(e.card.id)!);
     return {

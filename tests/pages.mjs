@@ -36,6 +36,12 @@ ok("no page shows a programming word", !wrong.words.length, wrong.words.slice(0,
 ok("no links to missing pages", !wrong.links.length, wrong.links.slice(0, 8));
 ok("no page waits for another company's server", !wrong.outside.length, wrong.outside.slice(0, 5));
 
+// The Home shelf stands the books oldest first.
+const published = new Map(cache("books").map((b) => [b.id, b.publish_date ?? Infinity]));
+const yearOf = new Map(cache("books_home").map((b) => [b.key, published.get(b.id)]));
+const spines = [...readFileSync(join(ROOT, "index.html"), "utf8").matchAll(/aria-controls="preview-([^"]+)"/g)].map((m) => m[1]);
+ok("the books on the shelf are in order of publishing year", spines.length > 0 && spines.every((k, i) => i === 0 || yearOf.get(spines[i - 1]) <= yearOf.get(k)), spines);
+
 // Daily readings: three a day, and each one's songs can be worked out.
 const plan = json("readings.json");
 ok("readings for all 365 days", Object.keys(plan).length === 365 && Object.values(plan).every((x) => x.length === 3), Object.keys(plan).length);
