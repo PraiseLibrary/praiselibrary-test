@@ -16,13 +16,19 @@ export let storageBlocked = false;
 export const itemKey = (it: PItem) => (it.r ? `${it.s}r${it.r}` : String(it.s));
 const safeUrl = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : undefined);
 
+// The Bubble site saved song and recording ids as text (and at first as bare ids); this site matches them as numbers.
+function cleanItem(x: unknown): PItem | null {
+  const { s, r, ...rest } = (typeof x === "object" && x ? x : { s: x }) as { s?: unknown; r?: unknown };
+  const song = Number(s), res = Number(r);
+  return song > 0 ? { ...rest, s: song, ...(res > 0 ? { r: res } : {}) } : null;
+}
+
 export function loadLists(): PList[] {
   if (memory) return memory;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
     if (!Array.isArray(raw)) return [];
-    // Old Bubble data stored plain song ids; convert them.
-    return raw.map((l: PList) => ({ id: String(l.id), n: String(l.n || "Playlist"), s: (l.s || []).map((x: PItem | number) => (typeof x === "number" ? { s: x } : x)) }));
+    return raw.map((l: PList) => ({ id: String(l.id), n: String(l.n || "Playlist"), s: (l.s || []).map(cleanItem).filter((x): x is PItem => !!x) }));
   } catch {
     storageBlocked = true;
     memory = memory || [];
@@ -66,7 +72,15 @@ export function moveItem(id: string, key: string, by: -1 | 1) {
 }
 /** Fills in titles, slugs and play links for items saved by the Bubble site (ids only). */
 export function fillDetails(id: string, details: Map<number, Partial<PItem>>) {
-  save(loadLists().map((l) => (l.id !== id ? l : { ...l, s: l.s.map((x) => (x.ti && x.g ? x : { ...x, ...details.get(x.s) })) })));
+  let changed = false;
+  const lists = loadLists().map((l) => (l.id !== id ? l : { ...l, s: l.s.map((x) => {
+    const d = details.get(x.s);
+    if (!d || (x.ti && x.g)) return x;
+    changed = true;
+    return { ...x, ...d };
+  }) }));
+  // Saving redraws the playlist, which looks up anything still missing. Saving no change would repeat that forever.
+  if (changed) save(lists);
 }
 
 /** React hook: the current lists, kept in step across tabs and components. */
