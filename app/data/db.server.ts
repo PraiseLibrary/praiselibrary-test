@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bookKey, chapterOf, chapterOrder, cleanLine, list, refSlug } from "../lib/format";
 import { hostOf, keyOfHost, keyOfName, orderKeys, sourceKey } from "../lib/sources";
-import type { Album, Book, Card, InfoEntry, LyricStep, Person, Song } from "./types";
-export type { Album, Book, BookEntry, Card, InfoEntry, Person, Resource, Song } from "./types";
+import type { Album, Book, Card, LyricStep, Person, Song } from "./types";
+export type { Album, Book, BookEntry, Card, Person, Resource, Song } from "./types";
 
 const DIR = join(process.cwd(), "data", "cache");
 const read = <T,>(name: string): T[] => {
@@ -20,7 +20,6 @@ type RawPerson = { id: number; full_name: string; kind: string | null; biography
 type RawContrib = { song_id: number; person_id: number; contribution_type: string | null };
 type RawAlbum = { id: number; title: string; album_type: string | null; year: number | null; description: string | null; label: string | null; spotify_url: string | null; cover_image_url: string | null; website: string | null };
 type RawSongAlbum = { song_id: number; album_id: number; track_number: number | null; track_label: string | null; disc_number?: number | null; artist: string | null };
-type RawInfo = { id: number | string; kind: string; sort_order: number | string | null; year_label: string | null; title: string; subtitle: string | null; body: string | null; url: string | null; url_label: string | null; status: string | null };
 
 type RawBook = { id: number; title: string; short_name: string | null; description: string | null; publisher: string | null; publish_date: number | null; website: string | null; image_url: string | null; color: string | null; buy_note?: string | null; buy_label?: string | null; buy_url?: string | null; buy_url_au?: string | null };
 type RawHome = { id: number; key: string; sort_order: number | null; spine_color: string | null; spine_ink: string | null };
@@ -128,13 +127,6 @@ function load() {
     if (s) s.lyrics = l.steps;
   }
 
-  // About page entries
-  const info: InfoEntry[] = read<RawInfo>("info").map((i) => ({
-    id: Number(i.id), kind: i.kind, sort: Number(i.sort_order ?? 0), yearLabel: i.year_label, title: i.title, subtitle: i.subtitle,
-    body: i.body, url: i.url, urlLabel: i.url_label, status: i.status || null,
-    icon: i.kind !== "source_site" ? null : keyOfName(i.title) || (i.url ? keyOfHost(hostOf(i.url)) : null),
-  })).sort((a, b) => a.sort - b.sort);
-
   // Featured passages (By Bible) and whole-book links (book pages, e.g. a Spotify playlist of the book)
   const featured = read<{ ord: number; reference: string; bible_book: string; quote: string | null; song_count: number }>("featured")
     .map((f) => ({ reference: f.reference, book: f.bible_book, quote: f.quote, count: Number(f.song_count) || 0 }));
@@ -163,7 +155,7 @@ function load() {
   return {
     featured, bookLinks, popularAlbums, bookPopular, newSongs, popularSongs,
     books, songs, songById, songBySlug: new Map(songs.map((s) => [s.slug, s])), byChapter, chapters, chapterBySlug,
-    persons, personSongs, albums, albumTracks, info,
+    persons, personSongs, albums, albumTracks,
   };
 }
 

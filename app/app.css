@@ -388,6 +388,7 @@ ul.plain li:last-child { border-bottom: 0; }
 .lyrics .k-chorus p:not(.stanza-name) { font-style: italic; }
 .lyrics .voice { font: 500 13px var(--font-body); color: var(--ink-3); font-style: normal; }
 .principles strong { display: block; }
+.aboutedit { float: right; margin: 4px 0 0; font-size: 13px; }
 
 /* ---------- 21 Dec: tab bar, filters, Bible tabs, bookshelf ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

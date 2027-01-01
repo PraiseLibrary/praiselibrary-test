@@ -4,6 +4,7 @@
 import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import { iconAddresses, hostOf, keyOfHost, keyOfName, sourceKey } from "../app/lib/sources.ts";
 import { SUPABASE_URL, SUPABASE_KEY } from "../app/config.ts";
+import { aboutText } from "../app/lib/aboutText.server.ts";
 
 const OUT = "data/cache";
 const ICONS = "public/icons/sources"; // not in the repository: downloaded for each build
@@ -21,7 +22,6 @@ export const QUERIES = {
   featured: "v_featured_passages?select=ord,reference,bible_book,quote,song_count&order=ord",
   book_links: "v_collection_links?select=book_id,title,link_type,source,external_link&target_type=eq.book&approval_status=eq.approved&order=book_id,link_type,title",
   reading_plan: "Reading%20Plan?select=month,day,reading_no,label&plan=eq.bible_companion&order=id",
-  info: "v_info_entries?select=id,kind,sort_order,year_label,title,subtitle,body,url,url_label,status&order=kind,sort_order",
 };
 
 async function rpc(fn, body, select = "") {
@@ -111,7 +111,7 @@ async function sourceIcons() {
   const keys = new Set();
   for (const r of await load("resources")) if (r.external_link) keys.add(sourceKey(r.source, r.external_link));
   for (const l of await load("book_links")) if (l.external_link) keys.add(sourceKey(l.source, l.external_link));
-  for (const i of await load("info")) if (i.kind === "source_site") keys.add(keyOfName(i.title) || keyOfHost(hostOf(i.url || "")));
+  for (const s of aboutText().sources) keys.add(keyOfName(s.name) || keyOfHost(hostOf(s.url)));
   for (const a of await load("albums")) for (const u of [a.spotify_url, a.website]) if (u) keys.add(keyOfHost(hostOf(u)));
   keys.delete("");
   await mkdir(ICONS, { recursive: true });

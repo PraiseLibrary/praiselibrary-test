@@ -108,9 +108,11 @@ Recently viewed in `app/lib/recent.ts`. Song details come from `search-index.jso
 - Song for the day and "Discover another song" (`discover.json`, kept for the browser tab): `app/lib/discover.ts`.
 - Lyrics: only songs cleared for display (`cm_lyrics_cleared_songs()`, then `cm_song_lyrics`) are downloaded and shown.
 - Contact card in the footer, with who to ask about each book: `app/components/ContactCard.tsx`.
-- About: Supabase table `Info Entries` (principles, roadmap, sources). Song for the Day: chosen at each daily build.
+- About: all wording is in `content/about.txt` (the Supabase table `Info Entries` is no longer read). Song for the Day: chosen at each daily build.
 
 ## Rules
+- "Edit ... text" links are for the test copy only, never the public site. Use `app/components/EditText.tsx`, which
+  shows them only when `NOINDEX` is set; the page checks stop the site publishing if one gets through.
 - Never commit keys or secrets. Supabase's public (publishable) key may be used in the browser; anything else
   stays in Supabase Edge Function secrets.
 - Keep song addresses stable: `/song/<slug>/`. Slugs never change once public.

@@ -1,0 +1,86 @@
+# Praise Library: About page text
+#
+# To change the wording: edit the words, then press "Commit changes".
+# The test copy republishes itself in a few minutes. praiselibrary.com changes when the test copy is published.
+#  - Keep the label before the first colon on each line (the site looks for it).
+#  - Keep each item on one line. The | character separates its parts.
+#  - Items appear on the page in the order they are here. Add, move or delete whole lines as you like.
+#  - {songs} is replaced with the live number of songs.
+#  - Lines starting with # are notes and are ignored.
+
+Title: About Praise Library
+Verse: “Not forsaking the assembling of ourselves together, as the manner of some is: but exhorting one another: and so much the more, as ye see the day approaching.”
+Verse reference: Hebrews 10:25 (KJV)
+Introduction: Praise Library brings together {songs} hymns and worship songs used by Christadelphian ecclesias, with links to the recordings, backing tracks, sheet music and lyrics their owners have shared, and the Bible passages each song draws on.
+
+# ---------- What guides us ----------
+# Principle: Bold line | Words
+Principles title: What guides us
+Principle: Praise goes to God | God and his son Jesus are the focus. Writers and performers are credited and thanked for their contribution
+Principle: Scripturally sound songs. | Songs from books widely used by our ecclesias, or written by Christadelphians in line with the Statement of Faith.
+Principle: Free for everyone. | Browse, search and listen without an account. No ads, ever.
+Principle: Every lawful resource, linked. | Recordings, sheet music and backing tracks are linked wherever they are, even when they cost money, so you can at least find them.
+Principle: Copyright respected. | We link to the owner's copy instead of hosting it, so you can use songs with confidence.
+
+# ---------- Roadmap ----------
+# Phase: Phase name | Heading | Words        (starts a new group)
+# Done: Month and year | Title | Words       (finished)
+# Next: Title | Words                        (shows "Next up")
+# Later: Title | Words
+# Exploring: Title | Words
+Roadmap title: Roadmap
+
+Phase: Phase 1 | The library | Released November 2026. The Green Hymn Book and the three Worship Books, with recordings, sheet music and Bible passages.
+Done: Apr 2026 | Building the library begins | The first songbooks are entered, one page at a time.
+Done: Oct 2026 | The library opens | Every song from the Green Hymn Book and the three Worship Books (Purple, Orange and Blue), with recordings, sheet music and lyrics in one place.
+Done: Oct 2026 | Songs by Bible book | Pick a book of the Bible and see the songs drawn from it.
+Done: Oct 2026 | Listen while you browse | Recordings play in a built-in player that keeps going as you move around the site.
+Done: Oct 2026 | New recordings, sooner | The site keeps an eye on known channels and adds new recordings as they are released.
+Done: Oct 2026 | Links you can share | Every song, search and filter has its own address, ready to send to someone else.
+Done: Oct 2026 | Read the passage | Each song page shows the Bible passages it draws on, in the KJV and other versions.
+Done: Oct 2026 | Filters that keep up with you | Narrow the songs by book, theme, Bible reference or what's available (sheet music, backing tracks and more), in card or list view.
+Done: Oct 2026 | Artwork on every song | Album art and book covers help you spot a song at a glance.
+Done: Nov 2026 | More places to listen | Apple Music joins YouTube, Spotify, Bandcamp, Vimeo and SoundCloud.
+Done: Nov 2026 | Book and album pages | See every song in a book, or an album's songs in track order, with a link to the full playlist where there is one.
+Done: Nov 2026 | Songs for today's readings | By Bible shows songs that match the day's Bible Companion readings.
+Done: Nov 2026 | Praise Library goes live | A new name, a new logo and a home of our own at praiselibrary.com. This first release covers the Green Hymn Book and the three Worship Books; more songbooks and artists come next.
+
+Phase: Phase 2 | More books, accounts and playlists | Under way. Playlists and Praise the Lord have arrived. Still to come: more songbooks and artists, free accounts, meeting planning and a way to share what you know.
+Done: Dec 2026 | Make a playlist | Gather songs into a playlist on your own device, play them one after another, or take the list to YouTube, Spotify or Apple Music.
+Done: Dec 2026 | Praise the Lord joins the library | 285 more songs with their Bible references, most with a recording: the first book added since launch.
+Done: Dec 2026 | A new look, made for phones | Faster pages that cope with a weak signal, and Praise Library on your home screen.
+Next: More songbooks and artists | Add more songbooks used by our ecclesias and more artists' recordings, beyond those already in the library.
+Next: Free accounts | Sign in to save your favourites and settings. Browsing stays open to everyone, with no account needed.
+Next: Meeting planning | Plan the songs for a meeting, a class or a camp, and sign in to keep your playlists on all your devices.
+Next: Share what you know | Suggest a recording, sheet music, a Bible reference or a new song. A reviewer checks every suggestion before it appears.
+
+Phase: Phase 3 | Connecting and planning | Later. Thank and contact artists, understand permissions, and plan and present songs for meetings.
+Later: Find songs for the occasion | Filter by setting (congregation, meditation, campfire, Sunday School) and by age group, including songs for children.
+Later: Permissions made simple | See who holds the rights to each song and who to ask, so ecclesias can use songs with confidence.
+Later: Say thanks, or ask a question | Send a private message to a song's writer or performer: a word of thanks, a question about a recording, or a request for permission. Nothing is shown publicly.
+Later: Slides for your meeting | Make projector slides from the songs you've chosen, where the words are allowed to be shown.
+
+Phase: Phase 4 | Further afield | Exploring. Songbooks from around the world and new ways to find a song.
+Later: Songbooks from around the world | Welcome the songbooks used by ecclesias in other countries, and find recordings in other languages.
+Exploring: Name that song | Hear a song you don't know? Let your phone listen and find it in the library.
+
+# ---------- Where the resources come from ----------
+# Source: Name | Short description | Words | Web address (leave the last part off if there is none)
+Sources title: Where the resources come from
+Sources introduction: Praise Library links to resources hosted by their owners. It does not host audio. Thank you to:
+Source: christadelphianmusic.org | Green Hymn Book recordings and indexes | HD backing tracks for the Christadelphian Hymn Book (2000), plus the hymn indexes and the Green-to-Blue conversion chart. The recordings are by Peter Clausen (Ohio) and the site is maintained by Jeff Gelineau (California). | https://christadelphianmusic.org
+Source: The Worship Book | Orange, Blue and Purple Worship Books | Sound files, lyric files and sheet music for the Worship Books, with a list of files on each book's page. | https://www.theworshipbook.com
+Source: Praise the Lord (hoddesdon.info) | The book's publishers | The library lists the book's titles and Bible references. The words and music are in the book itself, which you can buy from Hoddesdon. | https://www.hoddesdon.info/ptl-2/
+Source: The Seventh Day | Music from The Seventh Day | Recordings, backing tracks and sheet music from their own site, with more on Bandcamp and YouTube. | https://theseventhday.com.au
+Source: Jehoshaphat Music | Dan Osborn | Recordings and cantatas by Dan Osborn, including songs in the Worship Books. | https://www.jehoshaphatmusic.com
+Source: WCF | wcfoundation.org | Hymn book, Praise the Lord, worship book and instrumental videos, mostly on Vimeo, and the Hymns for Sunday albums. Some hymns also have Farsi subtitles. | https://wcfoundation.org
+Source: Vimeo | Video hosting | Most WCF videos are hosted here. | https://vimeo.com/wcfoundation
+Source: YouTube | Video hosting | Recordings and lyric videos from The Worship Book, Adelphian Singers, The Seventh Day and other channels. Each link shows the artist or channel.
+Source: Bandcamp | Albums and tracks | Albums from The Seventh Day, Songs of Deliverance, In His Hands, Damascus Road, Chasing Love, Connect19 and others.
+Source: Spotify | Streaming | Streaming links to albums and tracks.
+Source: Apple Music | Streaming | Streaming links to albums and tracks.
+Source: SoundCloud | Streaming | Recordings from the Songs of Deliverance Project and Handsworth Christadelphians. | https://soundcloud.com
+Source: Google Drive | Shared files | Sheet music, lyrics and audio files shared through Google Drive, mostly linked from the Worship Book pages.
+Source: Christadelphian Books | Recordings | Album pages for a few songs in the library. | https://www.christadelphianbooks.com
+Source: Study Week | studyweek.net | A recording from the 2018 Study Week. | https://www.studyweek.net
+Source: James Pearson Music | Planned source | A future source of music to add to the library. | https://www.jamespearsonmusic.co.uk

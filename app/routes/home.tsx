@@ -3,7 +3,7 @@ import { bookEntries, db, isGreenHymn, listedBooks, toCard } from "../data/db.se
 import { cleanLine } from "../lib/format";
 import { TOPICS, topicLink } from "../lib/topics";
 import { homeText } from "../lib/homeText.server";
-import { NOINDEX, REPO } from "../site";
+import { EditText } from "../components/EditText";
 import { HomePage, type HomeData } from "../components/HomePage";
 import { seo } from "../lib/seo";
 import { SITE_URL } from "../site";
@@ -91,8 +91,6 @@ export function meta({ loaderData }: { loaderData?: ReturnType<typeof loader> })
   });
 }
 
-const EDIT_TEXT = `https://github.com/${REPO}/edit/main/content/home.txt`;
-
 export default function Home() {
   const data = useLoaderData<typeof loader>();
   const { count, resources } = data;
@@ -106,7 +104,7 @@ export default function Home() {
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
         ]}
       />
-      {NOINDEX && <p className="homeedit wrap"><a href={EDIT_TEXT} target="_blank" rel="noopener">Edit Home text</a></p>}
+      <EditText file="home.txt" name="Home" className="homeedit wrap" />
       <HomePage
         d={data as HomeData}
         faq={

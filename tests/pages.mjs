@@ -1,6 +1,7 @@
 // Checks on every built page, before it is published. No browser needed.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { aboutText } from "../app/lib/aboutText.server.ts";
 import { songsForReading } from "../app/lib/readingSongs.ts";
 import { BASE, ROOT, answer, cache, finish, json, ok, pages } from "./build.mjs";
 
@@ -15,7 +16,9 @@ ok("song addresses are all different", new Set(songs.map((s) => s.slug)).size ==
 for (const b of cache("books_home")) ok(`the ${b.key} book has a page`, known.has(`books/${b.key}/`));
 for (const p of ["", "songs/", "search/", "bible/", "playlists/", "albums/", "composers/", "about/", "privacy/"]) ok(`page /${p}`, known.has(p));
 
-const wrong = { heading: [], words: [], links: [], outside: [] };
+// The site itself is built without NOINDEX; the test copy and previews are built with it.
+const live = process.env.NOINDEX !== "1";
+const wrong = { heading: [], words: [], links: [], outside: [], editing: [] };
 const checked = new Map();
 for (const p of all) {
   const html = readFileSync(join(ROOT, p, "index.html"), "utf8");
@@ -26,6 +29,7 @@ for (const p of all) {
   // Nothing a page needs before it can appear may come from someone else's server.
   const head = html.slice(0, html.indexOf("</head>"));
   if (/<link[^>]+rel="stylesheet"[^>]+href="https?:|<script[^>]+src="https?:/.test(head)) wrong.outside.push(p);
+  if (live && /github\.com\/[^"]+\/edit\/[^"]*\/content\//.test(html)) wrong.editing.push(p);
   for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)/g)) {
     if (!checked.has(href)) checked.set(href, answer(href).status);
     if (checked.get(href) === 404) wrong.links.push(`${href} on /${p}`);
@@ -35,6 +39,9 @@ ok("every page has a heading", !wrong.heading.length, wrong.heading.slice(0, 5))
 ok("no page shows a programming word", !wrong.words.length, wrong.words.slice(0, 5));
 ok("no links to missing pages", !wrong.links.length, wrong.links.slice(0, 8));
 ok("no page waits for another company's server", !wrong.outside.length, wrong.outside.slice(0, 5));
+// "Edit ... text" links are for the test copy only (app/components/EditText.tsx).
+ok("the site itself has no edit-text links", !wrong.editing.length, wrong.editing.slice(0, 5));
+if (live) ok("every line of content/about.txt is understood", !aboutText().problems.length, aboutText().problems.slice(0, 5));
 
 // The Home shelf stands the books oldest first.
 const published = new Map(cache("books").map((b) => [b.id, b.publish_date ?? Infinity]));

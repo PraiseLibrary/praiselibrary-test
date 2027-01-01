@@ -1,18 +1,16 @@
 import { Link, useLoaderData } from "react-router";
 import { db } from "../data/db.server";
 import { seo } from "../lib/seo";
+import { aboutText } from "../lib/aboutText.server";
+import { hostOf, keyOfHost, keyOfName } from "../lib/sources";
+import { NOINDEX } from "../site";
+import { EditText } from "../components/EditText";
 import { SourceIcon } from "../components/SourceIcon";
 
-// Content comes from the Supabase table "Info Entries" (kinds: principle, roadmap, source_site),
-// the same entries the Bubble About page uses, so wording changes need no code.
+// All the wording on this page is in content/about.txt.
 export function loader() {
-  const { info, songs } = db();
-  return {
-    principles: info.filter((i) => i.kind === "principle"),
-    roadmap: info.filter((i) => i.kind === "roadmap"),
-    sources: info.filter((i) => i.kind === "source_site"),
-    count: songs.length,
-  };
+  const about = aboutText({ songs: db().songs.length });
+  return { ...about, sources: about.sources.map((s) => ({ ...s, icon: keyOfName(s.name) || (s.url ? keyOfHost(hostOf(s.url)) : "") })) };
 }
 
 export function meta() {
@@ -23,42 +21,45 @@ export function meta() {
   });
 }
 
-const STATUS: Record<string, string> = { done: "Done", next: "Next up", later: "Later", exploring: "Exploring" };
+const STATUS: Record<string, string> = { next: "Next up", later: "Later", exploring: "Exploring" };
 
 export default function About() {
-  const { principles, roadmap, sources, count } = useLoaderData<typeof loader>();
+  const { text, principles, roadmap, sources, problems } = useLoaderData<typeof loader>();
   return (
     <article className="about">
+      <EditText file="about.txt" name="About" className="aboutedit" />
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Praise Library</Link> › <span aria-current="page">About</span></nav>
-      <h1>About Praise Library</h1>
-      <blockquote className="verse">
-        “Not forsaking the assembling of ourselves together, as the manner of some is: but exhorting one another: and so much the more, as ye see the day approaching.”
-        <cite>Hebrews 10:25 (KJV)</cite>
-      </blockquote>
-      <p className="lead">
-        Praise Library brings together {count} hymns and worship songs used by Christadelphian ecclesias, with links to the
-        recordings, backing tracks, sheet music and lyrics their owners have shared, and the Bible passages each song draws on.
-      </p>
+      {NOINDEX && problems.length > 0 && (
+        <p><strong>Not understood in about.txt, so not shown:</strong> {problems.join("; ")}</p>
+      )}
+      <h1>{text.Title}</h1>
+      {text.Verse && (
+        <blockquote className="verse">
+          {text.Verse}
+          {text["Verse reference"] && <cite>{text["Verse reference"]}</cite>}
+        </blockquote>
+      )}
+      {text.Introduction && <p className="lead">{text.Introduction}</p>}
 
       {principles.length > 0 && (
         <section>
-          <h2 className="label">What guides us</h2>
+          {text["Principles title"] && <h2 className="label">{text["Principles title"]}</h2>}
           <ul className="principles">
-            {principles.map((p) => <li key={p.id}><strong>{p.title}</strong> {p.body}</li>)}
+            {principles.map((p, i) => <li key={i}><strong>{p.title}</strong> {p.body}</li>)}
           </ul>
         </section>
       )}
 
       {roadmap.length > 0 && (
         <section>
-          <h2 className="label">Roadmap</h2>
+          {text["Roadmap title"] && <h2 className="label">{text["Roadmap title"]}</h2>}
           <ol className="timeline">
-            {roadmap.map((r) =>
+            {roadmap.map((r, i) =>
               r.status === "phase" ? (
-                <li key={r.id} className="phase"><span className="phase-name">{r.yearLabel}</span> <strong>{r.title}</strong>{r.body && <p className="muted">{r.body}</p>}</li>
+                <li key={i} className="phase"><span className="phase-name">{r.when}</span> <strong>{r.title}</strong>{r.body && <p className="muted">{r.body}</p>}</li>
               ) : (
-                <li key={r.id} className={`step st-${r.status || "done"}`}>
-                  <span className="when">{r.status === "done" ? r.yearLabel : STATUS[r.status || ""] || r.yearLabel}</span>
+                <li key={i} className={`step st-${r.status}`}>
+                  <span className="when">{r.status === "done" ? r.when : STATUS[r.status]}</span>
                   <span><strong>{r.title}</strong>{r.body && <span className="muted"> {r.body}</span>}</span>
                 </li>
               ),
@@ -69,14 +70,14 @@ export default function About() {
 
       {sources.length > 0 && (
         <section>
-          <h2 className="label">Where the resources come from</h2>
-          <p className="muted">Praise Library links to resources hosted by their owners. It does not host audio. Thank you to:</p>
+          {text["Sources title"] && <h2 className="label">{text["Sources title"]}</h2>}
+          {text["Sources introduction"] && <p className="muted">{text["Sources introduction"]}</p>}
           <ul className="songlist">
-            {sources.map((s) => (
-              <li key={s.id} className="songrow">
-                <SourceIcon k={s.icon || ""} size={24} />
+            {sources.map((s, i) => (
+              <li key={i} className="songrow">
+                <SourceIcon k={s.icon} size={24} />
                 <span className="songrow-text">
-                  {s.url ? <a href={s.url} target="_blank" rel="noopener" className="songrow-title">{s.title}</a> : <span className="songrow-title">{s.title}</span>}
+                  {s.url ? <a href={s.url} target="_blank" rel="noopener" className="songrow-title">{s.name}</a> : <span className="songrow-title">{s.name}</span>}
                   <span className="songrow-sub">{[s.subtitle, s.body].filter(Boolean).join(" · ")}</span>
                 </span>
               </li>
