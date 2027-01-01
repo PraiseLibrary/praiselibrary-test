@@ -76,6 +76,8 @@ function WholeBook({ name, version }: { name: string; version: V }) {
 
 // The function's reasons that mean "try again later", not "this version isn't available".
 const BRIEF = new Set(["upstream_error", "empty"]);
+// A brief failure often passes, so the text is asked for once more, after a short pause, before the error shows.
+const RETRY_MS = 1200;
 
 function Passage({ reference, version, single }: { reference: string; version: V; single: boolean }) {
   const [data, setData] = useState<Res | null>(null);
@@ -88,11 +90,20 @@ function Passage({ reference, version, single }: { reference: string; version: V
     setData(null); setFailed(false);
     const q = new URLSearchParams({ ref: reference, v: version });
     if (half === 2) q.set("half", "2");
-    fetch(`${SUPABASE_URL}/functions/v1/cm-bible?${q}`, { signal: ac.signal })
-      .then((r) => r.json())
-      .then((j: Res) => { if (typeof j?.ok !== "boolean" || (!j.ok && BRIEF.has(j.reason || ""))) { setFailed(true); reportProblem("request", `cm-bible ${version}: ${j?.reason || "unexpected answer"}`); } else setData(j); })
-      .catch((e) => { if (e.name !== "AbortError") { setFailed(true); reportProblem("request", `cm-bible ${version}: no answer`); } });
-    return () => ac.abort();
+    let wait = 0;
+    const load = (retries: number) => {
+      const fail = (why: string) => {
+        if (ac.signal.aborted) return;
+        if (retries > 0) { wait = window.setTimeout(() => load(retries - 1), RETRY_MS); return; }
+        setFailed(true); reportProblem("request", `cm-bible ${version}: ${why}`);
+      };
+      fetch(`${SUPABASE_URL}/functions/v1/cm-bible?${q}`, { signal: ac.signal })
+        .then((r) => r.json())
+        .then((j: Res) => { if (typeof j?.ok !== "boolean" || (!j.ok && BRIEF.has(j.reason || ""))) fail(j?.reason || "unexpected answer"); else setData(j); })
+        .catch(() => fail("no answer"));
+    };
+    load(1);
+    return () => { ac.abort(); window.clearTimeout(wait); };
   }, [reference, version, half, tries]);
 
   const verses = data?.verses ?? [];

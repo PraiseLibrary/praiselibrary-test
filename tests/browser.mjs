@@ -214,13 +214,29 @@ await check("Playing", async () => {
 
 await check("Bible text", async () => {
   const withText = index.songs.find((s) => /^[A-Z][a-z]+ \d+(:|,|$)/.test(s.r));
-  let up = false;
-  database = (u) => (u.includes("cm-bible") ? (up ? { ok: true, ref: "Psalm 5", version: "KJV", link: "https://x", verses: [{ n: 1, t: "Give ear" }] } : { ok: false, ref: "Psalm 5", version: "KJV", link: "https://x", reason: "upstream_error" }) : null);
-  await p.goto(at(`song/${withText.s}/`));
-  await running(p);
-  await p.locator(".bible").scrollIntoViewIfNeeded();
+  const text = { ok: true, ref: "Psalm 5", version: "KJV", link: "https://x", verses: [{ n: 1, t: "Give ear" }] };
+  const outage = { ok: false, ref: "Psalm 5", version: "KJV", link: "https://x", reason: "upstream_error" };
+  const asked = () => calls.filter((u) => u.includes("cm-bible")).length;
+  const show = async () => {
+    calls.length = 0;
+    await p.goto(at(`song/${withText.s}/`));
+    await running(p);
+    await p.locator(".bible").scrollIntoViewIfNeeded();
+  };
+
+  let failing = 1; // how many more requests fail
+  database = (u) => (u.includes("cm-bible") ? (failing-- > 0 ? outage : text) : null);
+  await show();
+  ok("one failure is retried without a tap", await appears(p, "Give ear"));
+  ok("with one more request", asked() === 2, asked());
+  ok("and no error is shown", !(await p.locator(".bible").innerText()).includes("isn't available"));
+
+  failing = 2;
+  await show();
   ok("an outage is explained", await appears(p, "isn't available right now"));
-  up = true;
+  ok("after the one retry", asked() === 2, asked());
+  await p.waitForTimeout(2000);
+  ok("and it stops asking", asked() === 2, asked());
   await p.click(".passage >> text=Try again");
   ok("Try again works", await appears(p, "Give ear"));
 });
